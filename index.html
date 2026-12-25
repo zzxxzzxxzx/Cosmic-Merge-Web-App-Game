@@ -410,8 +410,8 @@
       </div>
     </div>
 
-    <!-- Row 3: Dedicated Level, Mission & Active Status Ribbon (Zero overlap!) -->
-    <div class="glass-panel rounded-xl px-2.5 py-1 flex items-center justify-between gap-1.5 min-h-[28px]">
+    <!-- Row 3: Dedicated Level, Mission & Active Status Ribbon (Hosts Event Banner so it NEVER covers the game box!) -->
+    <div class="glass-panel relative overflow-hidden rounded-xl px-2.5 py-1 flex items-center justify-between gap-1.5 min-h-[30px]">
       <div class="flex items-center gap-1.5 min-w-0 flex-1">
         <span id="levelBadge" class="px-2 py-0.5 rounded-lg bg-indigo-500/25 border border-indigo-400/45 text-[10px] font-extrabold text-indigo-400 dark:text-indigo-200 shrink-0">
           LV.1
@@ -432,21 +432,21 @@
           COMBO x2
         </div>
       </div>
+
+      <!-- Event / Boss / Hazard Banner (Sits inside Row 3 above the game box, never obscures playfield) -->
+      <div id="eventBanner" class="pointer-events-none hidden absolute inset-0 z-10 flex items-center justify-center px-2.5 rounded-xl text-[10.5px] font-bold text-center leading-tight truncate shadow-lg">
+      </div>
     </div>
   </header>
+
+  <!-- Toast Notification (Fixed over top header, never covers the game box) -->
+  <div id="toastBar" style="top: max(8px, calc(env(safe-area-inset-top) + 4px));" class="pointer-events-none hidden fixed left-1/2 -translate-x-1/2 z-50 max-w-[92vw] px-3.5 py-1.5 rounded-full text-xs font-bold text-center shadow-xl bg-emerald-500 text-slate-950">
+  </div>
 
   <!-- Main Canvas Stage -->
   <main class="w-full flex-1 flex flex-col items-center justify-center min-h-0">
     <div class="canvas-shell" id="canvasShell">
       <canvas id="gameCanvas"></canvas>
-
-      <!-- Event / Boss / Hazard Banner (Clean top-edge alert, never overlaps HUD) -->
-      <div id="eventBanner" class="pointer-events-none hidden absolute top-2 left-1/2 -translate-x-1/2 z-10 max-w-[92%] px-3 py-1 rounded-full text-[11px] font-bold text-center leading-tight shadow-lg ">
-      </div>
-
-      <!-- Toast Notification -->
-      <div id="toastBar" class="pointer-events-none hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-40 max-w-[92%] px-3.5 py-1.5 rounded-full text-xs font-bold text-center shadow-xl bg-emerald-500 text-slate-950">
-      </div>
 
       <!-- Start Overlay -->
       <div id="startOverlay" class="overlay-sheet absolute inset-0 flex flex-col items-center justify-center p-3.5 text-center z-20 overflow-y-auto">
@@ -1744,26 +1744,27 @@
       }
 
       function updateEventBanner() {
+        const baseCls = 'pointer-events-none absolute inset-0 z-10 flex items-center justify-center px-2.5 rounded-xl text-[10.5px] font-bold text-center leading-tight truncate shadow-lg';
         if (state.laserMode && state.mode === 'playing') {
-          eventBannerEl.textContent = '🎯 แตะดาว หินล็อก หรือบอสเพื่อยิง (กดปุ่มเดิมเพื่อยกเลิก)';
-          eventBannerEl.className = 'pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 z-10 max-w-[92%] px-3 py-1 rounded-full text-[11px] font-bold text-center leading-tight shadow-lg  bg-rose-600/90 text-white border border-rose-300/60';
+          eventBannerEl.textContent = '🎯 แตะดาว หินล็อก หรือบอสเพื่อยิง (แตะปุ่มเดิมเพื่อยกเลิก)';
+          eventBannerEl.className = `${baseCls} bg-rose-600 text-white border border-rose-300/70`;
           return;
         }
         if (state.gravTiltTimer > 0 && state.mode === 'playing') {
           const arrow = state.gravTiltDir > 0 ? 'เอียงขวา ↘️' : '↙️ เอียงซ้าย';
           eventBannerEl.textContent = `🧲 แรงโน้มถ่วงสลับขั้ว! ${arrow} (${state.gravTiltTimer.toFixed(1)}s)`;
-          eventBannerEl.className = 'pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 z-10 max-w-[92%] px-3 py-1 rounded-full text-[11px] font-bold text-center leading-tight shadow-lg  bg-fuchsia-600/90 text-white border border-fuchsia-300/70';
+          eventBannerEl.className = `${baseCls} bg-fuchsia-600 text-white border border-fuchsia-300/70`;
           return;
         }
         if (state.windTimer > 0 && state.mode === 'playing') {
           const arrow = state.windDir > 0 ? 'ไปขวา →→' : '←← ไปซ้าย';
           eventBannerEl.textContent = `💨 พายุสุริยะ! ลมพัด${arrow} (${state.windTimer.toFixed(1)}s)`;
-          eventBannerEl.className = 'pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 z-10 max-w-[92%] px-3 py-1 rounded-full text-[11px] font-bold text-center leading-tight shadow-lg  bg-amber-500/90 text-slate-950 border border-amber-200/70';
+          eventBannerEl.className = `${baseCls} bg-amber-500 text-slate-950 border border-amber-200/80`;
           return;
         }
         if (state.bannerTimer > 0 && state.mode === 'playing') {
           eventBannerEl.textContent = state.bannerMsg;
-          eventBannerEl.className = `pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 z-10 max-w-[92%] px-3 py-1 rounded-full text-[11px] font-bold text-center leading-tight shadow-lg  ${state.bannerStyle}`;
+          eventBannerEl.className = `${baseCls} ${state.bannerStyle}`;
           return;
         }
         eventBannerEl.classList.add('hidden');
