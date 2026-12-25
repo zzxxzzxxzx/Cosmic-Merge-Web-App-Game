@@ -449,76 +449,113 @@
       <canvas id="gameCanvas"></canvas>
 
       <!-- Start Overlay -->
-      <div id="startOverlay" class="overlay-sheet absolute inset-0 flex flex-col items-center justify-center p-3.5 text-center z-20 overflow-y-auto">
-        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-cyan-400 via-indigo-500 to-fuchsia-500 border-2 border-white/45 border-b-4 border-b-indigo-900 flex items-center justify-center shadow-xl shadow-indigo-500/40 mb-1.5 shrink-0">
-          <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <div id="startOverlay" class="overlay-sheet absolute inset-0 flex flex-col items-center justify-center p-2.5 sm:p-3 text-center z-20 overflow-y-auto">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-cyan-400 via-indigo-500 to-fuchsia-500 border-2 border-white/45 border-b-4 border-b-indigo-900 flex items-center justify-center shadow-xl shadow-indigo-500/40 mb-1 shrink-0">
+          <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="12" cy="12" r="5"></circle>
             <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-24 12 12)"></ellipse>
           </svg>
         </div>
-        <h2 class="title-gradient text-2xl sm:text-3xl font-extrabold tracking-wide bg-clip-text text-transparent mb-0.5">
+        <h2 class="title-gradient text-xl sm:text-2xl font-extrabold tracking-wide bg-clip-text text-transparent leading-tight">
           COSMIC MERGE
         </h2>
-        <p class="score-accent text-[11px] font-semibold mb-2.5">🌈 สายรุ้ง • 💣 ระเบิด • 🧲 แม่เหล็ก • 8 สกิน</p>
+        <p class="score-accent text-[10.5px] font-semibold mb-1.5">🌈 สายรุ้ง • 💣 ระเบิด • 🧲 แม่เหล็ก • 8 สกิน</p>
+
+        <!-- Stardust & Daily Streak Status -->
+        <div class="flex items-center justify-center gap-1.5 mb-1.5 text-[10.5px] font-bold">
+          <span class="px-2 py-0.5 rounded-full glass-panel best-accent tabular-nums">✨ <span id="stardustStartVal">0</span> ผงดาว</span>
+          <span class="px-2 py-0.5 rounded-full glass-panel text-orange-400 tabular-nums">🔥 ต่อเนื่อง <span id="streakStartVal">0</span> วัน</span>
+        </div>
+
+        <!-- Active Challenge Seed Banner -->
+        <div id="challengeBanner" class="hidden w-full max-w-[340px] mb-1.5 px-2.5 py-1 rounded-xl bg-indigo-500/20 border border-indigo-400/60 flex items-center justify-between gap-2 text-left text-[10.5px]">
+          <div class="min-w-0 leading-tight">
+            <div class="font-extrabold text-indigo-300 truncate">⚔️ ท้าดวล #<span id="challengeSeedLabel">-</span></div>
+            <div id="challengeTargetLabel" class="hidden text-[9.5px] best-accent font-semibold">เป้าหมายชนะ: 0 แต้ม</div>
+          </div>
+          <button id="cancelChallengeBtn" type="button" class="shrink-0 px-2 py-0.5 rounded-lg bg-black/25 hover:bg-black/40 text-[10px] font-bold">✕ ยกเลิก</button>
+        </div>
 
         <!-- 4 BIG Game Mode Buttons -->
-        <div class="w-full max-w-[340px] mb-3">
-          <div class="flex items-center justify-between px-1 mb-1.5">
-            <span class="muted-text text-[11px] font-bold uppercase tracking-wider">เลือกโหมดการเล่น</span>
-            <span id="dailyBestLabel" class="best-accent text-[11px] font-bold">สถิติวันนี้: 0</span>
+        <div class="w-full max-w-[340px] mb-2">
+          <div class="flex items-center justify-between px-1 mb-1">
+            <span class="muted-text text-[10.5px] font-bold uppercase tracking-wider">เลือกโหมดการเล่น</span>
+            <span id="dailyBestLabel" class="best-accent text-[10.5px] font-bold">สถิติวันนี้: 0</span>
           </div>
-          <div class="grid grid-cols-2 gap-2" id="modeSelector">
-            <button type="button" data-mode="classic" class="mode-pill active game-btn rounded-2xl px-3 py-2.5 text-left flex items-center gap-2.5">
-              <span class="text-xl leading-none">🌌</span>
+          <div class="grid grid-cols-2 gap-1.5" id="modeSelector">
+            <button type="button" data-mode="classic" class="mode-pill active game-btn rounded-2xl px-2.5 py-1.5 text-left flex items-center gap-2">
+              <span class="text-lg leading-none">🌌</span>
               <div class="leading-tight min-w-0">
-                <div class="text-xs sm:text-sm font-extrabold">ปกติ</div>
-                <div class="muted-text text-[10px] truncate">บอสทุก LV.3</div>
+                <div class="text-xs font-extrabold">ปกติ</div>
+                <div class="muted-text text-[9.5px] truncate">บอส 4 สาย LV.3+</div>
               </div>
             </button>
-            <button type="button" data-mode="daily" class="mode-pill game-btn rounded-2xl px-3 py-2.5 text-left flex items-center gap-2.5">
-              <span class="text-xl leading-none">📅</span>
+            <button type="button" data-mode="daily" class="mode-pill game-btn rounded-2xl px-2.5 py-1.5 text-left flex items-center gap-2">
+              <span class="text-lg leading-none">📅</span>
               <div class="leading-tight min-w-0">
-                <div class="text-xs sm:text-sm font-extrabold">รายวัน</div>
-                <div class="muted-text text-[10px] truncate">ลำดับดาววันนี้</div>
+                <div class="text-xs font-extrabold">รายวัน</div>
+                <div class="muted-text text-[9.5px] truncate">ลำดับดาววันนี้</div>
               </div>
             </button>
-            <button type="button" data-mode="time_attack" class="mode-pill game-btn rounded-2xl px-3 py-2.5 text-left flex items-center gap-2.5">
-              <span class="text-xl leading-none">⏱️</span>
+            <button type="button" data-mode="time_attack" class="mode-pill game-btn rounded-2xl px-2.5 py-1.5 text-left flex items-center gap-2">
+              <span class="text-lg leading-none">⏱️</span>
               <div class="leading-tight min-w-0">
-                <div class="text-xs sm:text-sm font-extrabold">จับเวลา</div>
-                <div class="muted-text text-[10px] truncate">แข่ง 3 นาที</div>
+                <div class="text-xs font-extrabold">จับเวลา</div>
+                <div class="muted-text text-[9.5px] truncate">แข่ง 3 นาที</div>
               </div>
             </button>
-            <button type="button" data-mode="gravity_flip" class="mode-pill game-btn rounded-2xl px-3 py-2.5 text-left flex items-center gap-2.5">
-              <span class="text-xl leading-none">🧲</span>
+            <button type="button" data-mode="gravity_flip" class="mode-pill game-btn rounded-2xl px-2.5 py-1.5 text-left flex items-center gap-2">
+              <span class="text-lg leading-none">🧲</span>
               <div class="leading-tight min-w-0">
-                <div class="text-xs sm:text-sm font-extrabold">สลับขั้ว</div>
-                <div class="muted-text text-[10px] truncate">แรงโน้มถ่วงพลิก</div>
+                <div class="text-xs font-extrabold">สลับขั้ว</div>
+                <div class="muted-text text-[9.5px] truncate">แรงโน้มถ่วงพลิก</div>
               </div>
             </button>
           </div>
         </div>
 
         <!-- GIANT Arcade Play Button + Big Secondary Buttons -->
-        <div class="flex flex-col gap-2.5 w-full max-w-[300px]">
+        <div class="flex flex-col gap-1.5 w-full max-w-[300px]">
+          <button id="resumeSavedBtn" type="button"
+            class="hidden game-btn w-full py-2 px-3 rounded-2xl font-extrabold text-[11px] sm:text-xs border-emerald-400/70 text-emerald-300 flex items-center justify-center gap-1 whitespace-nowrap truncate">
+            ▶ เล่นต่อเกมเดิม
+          </button>
           <button id="startBtn" type="button"
-            class="game-btn-primary w-full py-3.5 px-6 rounded-2xl font-extrabold text-base sm:text-lg tracking-wide flex items-center justify-center gap-2">
+            class="game-btn-primary w-full py-2.5 px-6 rounded-2xl font-extrabold text-base tracking-wide flex items-center justify-center gap-2">
             <span>🚀</span> เริ่มออกเดินทาง
           </button>
-          <div class="grid grid-cols-2 gap-2">
+          <div class="grid grid-cols-2 gap-1.5">
             <button id="openSkinsStartBtn" type="button"
-              class="game-btn py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5">
+              class="game-btn py-2 px-3 rounded-2xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5">
               <span>🎨</span> สกินดาว
             </button>
             <button id="openCodexStartBtn" type="button"
-              class="game-btn py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5">
+              class="game-btn py-2 px-3 rounded-2xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5">
               <span>🏆</span> สมุด &amp; สถิติ
             </button>
           </div>
-          <button id="ecoStartBtn" type="button" title="เปิด/ปิดโหมดเย็น ลดการใช้ CPU/GPU และความร้อน (L)"
-            class="game-btn py-2 px-3 rounded-2xl text-xs font-extrabold flex items-center justify-center gap-1.5">
-            <span>🌿</span> <span id="ecoStartLabel">โหมดเย็น (ลด CPU/GPU): ปิด</span>
-          </button>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button id="challengeToggleBtn" type="button"
+              class="game-btn py-1.5 px-2.5 rounded-xl text-[11px] font-extrabold flex items-center justify-center gap-1">
+              <span>⚔️</span> ท้าดวล (Seed)
+            </button>
+            <button id="ecoStartBtn" type="button" title="เปิด/ปิดโหมดเย็น ลดการใช้ CPU/GPU และความร้อน (L)"
+              class="game-btn py-1.5 px-2.5 rounded-xl text-[11px] font-extrabold flex items-center justify-center gap-1">
+              <span>🌿</span> <span id="ecoStartLabel">โหมดเย็น: ปิด</span>
+            </button>
+          </div>
+          <div id="challengePanel" class="hidden glass-panel rounded-2xl p-2.5 text-left space-y-1.5">
+            <div class="flex gap-1.5">
+              <input id="seedInput" type="text" maxlength="16" placeholder="ใส่รหัส เช่น CM-4829"
+                class="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl bg-black/30 border border-slate-500/50 text-xs font-bold uppercase tracking-wider outline-none focus:border-cyan-400" />
+              <button id="playSeedBtn" type="button" class="game-btn-primary px-3 py-1.5 rounded-xl text-[11px] font-extrabold shrink-0">
+                ▶ เล่น
+              </button>
+            </div>
+            <button id="createChallengeBtn" type="button" class="game-btn w-full py-1.5 px-3 rounded-xl text-[11px] font-extrabold flex items-center justify-center gap-1">
+              🔗 สุ่มรหัส &amp; คัดลอกลิงก์ท้าดวล
+            </button>
+          </div>
         </div>
       </div>
 
@@ -556,6 +593,9 @@
         <div id="newBestTag" class="hidden mb-1.5 px-3.5 py-1 rounded-full bg-amber-400/25 border-2 border-amber-400/70 best-accent text-xs font-extrabold">
           🎉 สถิติใหม่!
         </div>
+        <div id="challengeWinTag" class="hidden mb-1.5 px-3.5 py-1 rounded-full bg-emerald-400/25 border-2 border-emerald-400/70 text-emerald-300 text-xs font-extrabold">
+          🏆 ชนะคำท้าดวล!
+        </div>
         <h2 id="gameOverTitle" class="text-2xl sm:text-3xl font-extrabold mb-0.5">จบเกม!</h2>
         <p id="gameOverSub" class="muted-text text-xs mb-3">วงโคจรเต็มเกินขีดจำกัดแล้ว</p>
 
@@ -575,6 +615,10 @@
           <div class="flex items-center justify-between">
             <span class="muted-text">รวมดาว / คอมโบสูงสุด</span>
             <span id="finalMerges" class="font-semibold tabular-nums">0 / x0</span>
+          </div>
+          <div class="flex items-center justify-between pt-1 border-t border-slate-500/25">
+            <span class="muted-text">รางวัลผงดาวรอบนี้</span>
+            <span id="finalStardust" class="best-accent font-extrabold tabular-nums">+0 ✨</span>
           </div>
         </div>
 
@@ -612,18 +656,21 @@
           </button>
         </div>
 
-        <!-- 4 BIG Modal Tabs -->
-        <div class="grid grid-cols-4 gap-1.5 mb-3 shrink-0">
-          <button type="button" data-tab="skins" class="tab-btn game-btn rounded-xl py-2 text-[11px] sm:text-xs font-bold">
+        <!-- 5 Modal Tabs -->
+        <div class="grid grid-cols-5 gap-1 mb-3 shrink-0">
+          <button type="button" data-tab="skins" class="tab-btn game-btn rounded-xl py-2 px-0.5 text-[10px] sm:text-xs font-bold whitespace-nowrap">
             🎨 สกิน
           </button>
-          <button type="button" data-tab="codex" class="tab-btn active game-btn rounded-xl py-2 text-[11px] sm:text-xs font-bold">
-            🪐 สมุดดาว
+          <button type="button" data-tab="codex" class="tab-btn active game-btn rounded-xl py-2 px-0.5 text-[10px] sm:text-xs font-bold whitespace-nowrap">
+            🪐 ดาว
           </button>
-          <button type="button" data-tab="achievements" class="tab-btn game-btn rounded-xl py-2 text-[11px] sm:text-xs font-bold">
+          <button type="button" data-tab="upgrades" class="tab-btn game-btn rounded-xl py-2 px-0.5 text-[10px] sm:text-xs font-bold whitespace-nowrap">
+            ✨ อัปเกรด
+          </button>
+          <button type="button" data-tab="achievements" class="tab-btn game-btn rounded-xl py-2 px-0.5 text-[10px] sm:text-xs font-bold whitespace-nowrap">
             🏅 เหรียญ
           </button>
-          <button type="button" data-tab="leaderboard" class="tab-btn game-btn rounded-xl py-2 text-[11px] sm:text-xs font-bold">
+          <button type="button" data-tab="leaderboard" class="tab-btn game-btn rounded-xl py-2 px-0.5 text-[10px] sm:text-xs font-bold whitespace-nowrap">
             📊 สถิติ
           </button>
         </div>
@@ -644,14 +691,20 @@
         <div class="flex-1 min-h-0 flex items-center justify-center my-2 w-full">
           <img id="sharePreviewImg" alt="การ์ดสรุปคะแนน COSMIC MERGE" class="max-h-full max-w-full rounded-2xl shadow-2xl border border-white/20 object-contain" />
         </div>
-        <div class="grid grid-cols-2 gap-2 w-full max-w-[300px] shrink-0">
-          <button id="downloadCardBtn" type="button"
-            class="game-btn-primary py-3 px-3 rounded-2xl font-extrabold text-xs sm:text-sm">
-            💾 บันทึก PNG
-          </button>
-          <button id="copyScoreBtn" type="button"
-            class="game-btn py-3 px-3 rounded-2xl font-extrabold text-xs sm:text-sm">
-            📋 คัดลอกแต้ม
+        <div class="flex flex-col gap-2 w-full max-w-[300px] shrink-0">
+          <div class="grid grid-cols-2 gap-2">
+            <button id="downloadCardBtn" type="button"
+              class="game-btn-primary py-3 px-3 rounded-2xl font-extrabold text-xs sm:text-sm">
+              💾 บันทึก PNG
+            </button>
+            <button id="copyScoreBtn" type="button"
+              class="game-btn py-3 px-3 rounded-2xl font-extrabold text-xs sm:text-sm">
+              📋 คัดลอกแต้ม
+            </button>
+          </div>
+          <button id="copyChallengeLinkBtn" type="button"
+            class="game-btn py-2.5 px-3 rounded-2xl font-extrabold text-xs border-indigo-400/60 text-indigo-300">
+            🔗 คัดลอกลิงก์ท้าดวลเพื่อน
           </button>
         </div>
       </div>
@@ -790,11 +843,26 @@
       }
 
       const GAME_MODES = {
-        classic: { name: 'ปกติ', icon: '🌌', desc: 'เล่นไร้ขีดจำกัด + บอสทุก LV.3' },
+        classic: { name: 'ปกติ', icon: '🌌', desc: 'เล่นไร้ขีดจำกัด + บอส 4 สายทุก LV.3' },
         daily: { name: 'ภารกิจรายวัน', icon: '📅', desc: 'ลำดับดาวชุดเดียวกันทุกคนวันนี้' },
         time_attack: { name: 'จับเวลา 3 นาที', icon: '⏱️', desc: 'ทำแต้มสูงสุดใน 3 นาที' },
-        gravity_flip: { name: 'สลับขั้วแรงโน้มถ่วง', icon: '🧲', desc: 'แรงโน้มถ่วงเอียงสลับซ้ายขวา' }
+        gravity_flip: { name: 'สลับขั้วแรงโน้มถ่วง', icon: '🧲', desc: 'แรงโน้มถ่วงเอียงสลับซ้ายขวา' },
+        challenge: { name: 'ท้าดวลเพื่อน', icon: '⚔️', desc: 'ลำดับดาวชุดเดียวกับเพื่อน' }
       };
+
+      const BOSS_TYPES = [
+        { id: 'gravity', icon: '🌀', name: 'บอสหลุมดำ', c1: '#581c87', c2: '#a855f7', accent: '#38bdf8', speed: 52, hint: 'ดึงแรงโน้มถ่วงขึ้น!' },
+        { id: 'aegis', icon: '💎', name: 'บอสคริสตัลเกราะ', c1: '#0e7490', c2: '#22d3ee', accent: '#bae6fd', speed: 46, shield: 2, hint: 'เลเซอร์/คอมโบเจาะเกราะ!' },
+        { id: 'summoner', icon: '☄️', name: 'จอมเวทอุกกาบาต', c1: '#7c2d12', c2: '#f97316', accent: '#fde047', speed: 56, hint: 'เสกหินล็อกเป็นระยะ!' },
+        { id: 'quantum', icon: '⚡', name: 'บอสควอนตัม', c1: '#701a75', c2: '#f43f5e', accent: '#fde047', speed: 82, hint: 'เร็วและวาร์ปได้!' }
+      ];
+
+      const UPGRADES = [
+        { id: 'startEnergy', icon: '⚡', name: 'พลังงานเริ่มต้น', max: 3, costs: [40, 90, 160], desc: (lv) => `เริ่มเกมด้วยพลังงาน ${50 + lv * 15}% (+15%/ขั้น)` },
+        { id: 'bossDamage', icon: '⚔️', name: 'พลังปราบบอส', max: 3, costs: [50, 110, 190], desc: (lv) => `เลเซอร์/ระเบิด/อัลติ โจมตีบอสแรงขึ้น (+${lv} ขั้น)` },
+        { id: 'specialLuck', icon: '🌈', name: 'โชคดาวพิเศษ', max: 3, costs: [60, 130, 220], desc: (lv) => `เพิ่มโอกาสดาวสายรุ้ง/ระเบิด/แม่เหล็ก (+${(lv * 1.5).toFixed(1)}%)` },
+        { id: 'feverExtend', icon: '🔥', name: 'ยืดเวลา Fever', max: 3, costs: [50, 110, 190], desc: (lv) => `ขยายเวลา Cosmic Fever +${lv * 2} วินาที` }
+      ];
 
       const ACHIEVEMENTS = [
         { id: 'first_earth', icon: '🌍', title: 'ผู้พิทักษ์โลก', desc: 'สร้างดาวระดับ 5 ได้สำเร็จครั้งแรก' },
@@ -808,7 +876,9 @@
         { id: 'ult_master', icon: '🌌', title: 'พลังแห่งเอกภพ', desc: 'ปลดปล่อยอัลติเมทสะสมครบ 3 ครั้ง' },
         { id: 'score_5k', icon: '👑', title: 'ตำนานแห่งกาแล็กซี', desc: 'ทำคะแนนเกิน 5,000 แต้มในรอบเดียว' },
         { id: 'bomb_blast', icon: '💣', title: 'มือระเบิดอวกาศ', desc: 'จุดระเบิดดาวโนวาเคลียร์สนามสำเร็จ' },
-        { id: 'magnet_pull', icon: '🧲', title: 'พลังดึงดูดจักรวาล', desc: 'ใช้ดาวแม่เหล็กดูดรวมดาวสำเร็จ' }
+        { id: 'magnet_pull', icon: '🧲', title: 'พลังดึงดูดจักรวาล', desc: 'ใช้ดาวแม่เหล็กดูดรวมดาวสำเร็จ' },
+        { id: 'streak_3', icon: '🔥', title: 'วินัยจักรวาล', desc: 'เข้าเล่นเกมต่อเนื่องครบ 3 วัน' },
+        { id: 'challenge_win', icon: '⚔️', title: 'ผู้พิชิตคำท้าดวล', desc: 'ทำคะแนนแซงเป้าหมายในโหมดท้าดวลเพื่อน' }
       ];
 
       const LEVEL_THRESHOLDS = [0, 750, 1800, 3500, 6000, 9500, 14000, 20000, 28000];
@@ -838,13 +908,49 @@
       const BOARD_KEY = 'cosmic_merge_board_v1';
       const DAILY_KEY = 'cosmic_merge_daily_v1';
       const ECO_KEY = 'cosmic_merge_eco_v1';
+      const SAVE_KEY = 'cosmic_merge_autosave_v1';
 
       // ==========================================
-      // 2. SEEDED RNG (Daily Challenge) & HAPTICS
+      // 2. SEEDED RNG (Daily / Challenge) & HAPTICS
       // ==========================================
       function getTodayKey() {
         const d = new Date();
         return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function getYesterdayKey() {
+        const d = new Date();
+        d.setDate(d.getDate() - 1);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function hashSeedString(str) {
+        let h = 2166136261 >>> 0;
+        const s = String(str || '');
+        for (let i = 0; i < s.length; i++) {
+          h ^= s.charCodeAt(i);
+          h = Math.imul(h, 16777619) >>> 0;
+        }
+        return h || 1;
+      }
+
+      function sanitizeSeed(raw) {
+        return String(raw || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 16);
+      }
+
+      function generateChallengeCode() {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let code = 'CM-';
+        for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+        return code;
+      }
+
+      function buildChallengeUrl(seed, target) {
+        const base = `${location.origin}${location.pathname}`;
+        const params = new URLSearchParams();
+        params.set('seed', seed);
+        if (target > 0) params.set('target', String(Math.floor(target)));
+        return `${base}?${params.toString()}`;
       }
 
       function mulberry32(seed) {
@@ -858,10 +964,21 @@
         };
       }
 
+      function initSeededRng(seedInt) {
+        state.rngState = (seedInt >>> 0) || 1;
+        return function () {
+          let a = (state.rngState + 0x6D2B79F5) | 0;
+          state.rngState = a >>> 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
       function createDailyRng() {
         const d = new Date();
         const seed = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
-        return mulberry32(seed);
+        return initSeededRng(seed);
       }
 
       function triggerHaptic(pattern) {
@@ -1161,10 +1278,25 @@
       const gameOverTitle = document.getElementById('gameOverTitle');
       const gameOverSub = document.getElementById('gameOverSub');
       const newBestTag = document.getElementById('newBestTag');
+      const challengeWinTag = document.getElementById('challengeWinTag');
       const finalScoreEl = document.getElementById('finalScore');
       const finalLevelEl = document.getElementById('finalLevel');
       const finalTierEl = document.getElementById('finalTier');
       const finalMergesEl = document.getElementById('finalMerges');
+      const finalStardustEl = document.getElementById('finalStardust');
+      const stardustStartVal = document.getElementById('stardustStartVal');
+      const streakStartVal = document.getElementById('streakStartVal');
+      const challengeBanner = document.getElementById('challengeBanner');
+      const challengeSeedLabel = document.getElementById('challengeSeedLabel');
+      const challengeTargetLabel = document.getElementById('challengeTargetLabel');
+      const cancelChallengeBtn = document.getElementById('cancelChallengeBtn');
+      const resumeSavedBtn = document.getElementById('resumeSavedBtn');
+      const challengeToggleBtn = document.getElementById('challengeToggleBtn');
+      const challengePanel = document.getElementById('challengePanel');
+      const seedInput = document.getElementById('seedInput');
+      const playSeedBtn = document.getElementById('playSeedBtn');
+      const createChallengeBtn = document.getElementById('createChallengeBtn');
+      const copyChallengeLinkBtn = document.getElementById('copyChallengeLinkBtn');
 
       const codexModal = document.getElementById('codexModal');
       const codexContent = document.getElementById('codexContent');
@@ -1225,7 +1357,11 @@
         totalUlts: 0,
         totalBosses: 0,
         totalBigBangs: 0,
-        totalGames: 0
+        totalGames: 0,
+        stardust: 0,
+        dailyStreak: 0,
+        lastPlayDate: '',
+        upgrades: { startEnergy: 0, bossDamage: 0, specialLuck: 0, feverExtend: 0 }
       };
       let leaderboard = [];
       let dailyBest = { date: getTodayKey(), score: 0 };
@@ -1233,8 +1369,8 @@
       const state = {
         theme: 'dark',
         skin: 'cosmic',
-        ecoMode: false,       // 'cosmic' | 'neon' | 'pixel' | 'fruit'
-        gameMode: 'classic',  // 'classic' | 'daily' | 'time_attack' | 'gravity_flip'
+        ecoMode: false,
+        gameMode: 'classic',  // 'classic' | 'daily' | 'time_attack' | 'gravity_flip' | 'challenge'
         mode: 'start',
         score: 0,
         bestScore: 0,
@@ -1246,16 +1382,21 @@
         highestTier: 0,
         discovered: new Set([0, 1]),
         planets: [],
-        boss: null,           // { x, y, r, hp, maxHp, dir, hitFlash }
+        boss: null,
         bossSpawnedLevels: new Set(),
         particles: [],
         shockwaves: [],
         popups: [],
         laserBeams: [],
         lightningArcs: [],
-        currentTier: 0,       // -2 = Rainbow Wildcard!
+        currentTier: 0,       // -2 = Rainbow Wildcard, -3 = Nova Bomb, -4 = Magnet
         nextTier: 1,
         spawnRng: Math.random,
+        rngState: 0,
+        activeSeed: '',
+        challengeTarget: 0,
+        challengeBeaten: false,
+        lastRunStardust: 0,
         aimX: WORLD_W / 2,
         dropTimer: 0,
         comboCount: 0,
@@ -1303,6 +1444,63 @@
       }
       function saveDailyBest() {
         try { localStorage.setItem(DAILY_KEY, JSON.stringify(dailyBest)); } catch (_) {}
+      }
+
+      function getUpgradeLevel(id) {
+        if (state.gameMode === 'daily' || state.gameMode === 'challenge') return 0;
+        return Number((persistentStats.upgrades && persistentStats.upgrades[id]) || 0);
+      }
+
+      function updateStartStatsUI() {
+        if (stardustStartVal) stardustStartVal.textContent = (persistentStats.stardust || 0).toLocaleString('th-TH');
+        if (streakStartVal) streakStartVal.textContent = String(persistentStats.dailyStreak || 0);
+      }
+
+      function awardStardust(amount) {
+        const add = Math.max(0, Math.floor(amount));
+        if (add <= 0) return;
+        persistentStats.stardust = (persistentStats.stardust || 0) + add;
+        saveStats();
+        updateStartStatsUI();
+      }
+
+      function recordDailyStreak() {
+        const today = getTodayKey();
+        if (persistentStats.lastPlayDate === today) return;
+        const yesterday = getYesterdayKey();
+        if (persistentStats.lastPlayDate === yesterday) {
+          persistentStats.dailyStreak = (persistentStats.dailyStreak || 0) + 1;
+        } else {
+          persistentStats.dailyStreak = 1;
+        }
+        persistentStats.lastPlayDate = today;
+        const bonus = 20 + Math.min(persistentStats.dailyStreak, 7) * 10;
+        persistentStats.stardust = (persistentStats.stardust || 0) + bonus;
+        saveStats();
+        updateStartStatsUI();
+        if (persistentStats.dailyStreak >= 3) unlockAchievement('streak_3');
+        showToast(`🔥 เล่นต่อเนื่อง ${persistentStats.dailyStreak} วัน! รับ +${bonus} ✨ ผงดาว`);
+      }
+
+      function syncModePillsUI() {
+        document.querySelectorAll('.mode-pill').forEach(b => {
+          b.classList.toggle('active', b.dataset.mode === state.gameMode);
+        });
+      }
+
+      function updateChallengeBannerUI() {
+        if (!challengeBanner) return;
+        const show = state.gameMode === 'challenge' && !!state.activeSeed;
+        challengeBanner.classList.toggle('hidden', !show);
+        if (show) {
+          challengeSeedLabel.textContent = state.activeSeed;
+          if (state.challengeTarget > 0) {
+            challengeTargetLabel.textContent = `เป้าหมายชนะ: ${state.challengeTarget.toLocaleString('th-TH')} แต้ม`;
+            challengeTargetLabel.classList.remove('hidden');
+          } else {
+            challengeTargetLabel.classList.add('hidden');
+          }
+        }
       }
 
       const SKIN_SUBTITLES = {
@@ -1409,7 +1607,17 @@
           const rawStats = localStorage.getItem(STATS_KEY);
           if (rawStats) {
             const parsed = JSON.parse(rawStats);
-            if (parsed && typeof parsed === 'object') persistentStats = Object.assign(persistentStats, parsed);
+            if (parsed && typeof parsed === 'object') {
+              const mergedUpgrades = Object.assign(
+                { startEnergy: 0, bossDamage: 0, specialLuck: 0, feverExtend: 0 },
+                parsed.upgrades && typeof parsed.upgrades === 'object' ? parsed.upgrades : {}
+              );
+              persistentStats = Object.assign(persistentStats, parsed, { upgrades: mergedUpgrades });
+              if (!Array.isArray(persistentStats.unlockedTiers)) persistentStats.unlockedTiers = [0, 1];
+              if (!Array.isArray(persistentStats.achievements)) persistentStats.achievements = [];
+              if (typeof persistentStats.stardust !== 'number' || Number.isNaN(persistentStats.stardust)) persistentStats.stardust = 0;
+              if (typeof persistentStats.dailyStreak !== 'number' || Number.isNaN(persistentStats.dailyStreak)) persistentStats.dailyStreak = 0;
+            }
           }
           const rawBoard = localStorage.getItem(BOARD_KEY);
           if (rawBoard) {
@@ -1426,6 +1634,7 @@
         }
         bestValEl.textContent = state.bestScore.toLocaleString('th-TH');
         dailyBestLabel.textContent = `สถิติวันนี้: ${dailyBest.score.toLocaleString('th-TH')}`;
+        updateStartStatsUI();
         applySkin(state.skin);
       }
 
@@ -1512,6 +1721,67 @@
             pctx.clearRect(0, 0, 32, 32);
             drawPlanetArt(pctx, 16, 16, 11.5, idx, 0, state.time, true, false, 0, state.skin);
           });
+        } else if (tab === 'upgrades') {
+          const sd = persistentStats.stardust || 0;
+          const upg = persistentStats.upgrades || {};
+          codexContent.innerHTML = `
+            <div class="glass-panel rounded-xl p-2.5 flex items-center justify-between mb-2">
+              <span class="muted-text text-[11px]">ผงดาวคงเหลือ</span>
+              <span class="best-accent font-extrabold text-sm tabular-nums">✨ ${sd.toLocaleString('th-TH')} ผงดาว</span>
+            </div>
+            <div class="px-2 py-1.5 rounded-xl bg-indigo-500/15 border border-indigo-400/35 text-[10px] text-indigo-300 mb-2 leading-snug">
+              ⚖️ โหมดรายวันและโหมดท้าดวลเพื่อนจะปิดผลอัปเกรดอัตโนมัติ เพื่อให้ทุกคนแข่งอย่างยุติธรรม
+            </div>
+            <div class="space-y-2">
+              ${UPGRADES.map(u => {
+                const lv = Number(upg[u.id] || 0);
+                const maxed = lv >= u.max;
+                const cost = maxed ? 0 : u.costs[lv];
+                const canBuy = !maxed && sd >= cost;
+                const dots = Array.from({ length: u.max }, (_, idx) =>
+                  `<span class="inline-block w-2.5 h-2.5 rounded-full ${idx < lv ? 'bg-amber-400 shadow-sm shadow-amber-400/70' : 'bg-slate-600/60'}"></span>`
+                ).join(' ');
+                return `
+                  <div class="glass-panel rounded-xl p-2.5 flex items-center justify-between gap-2.5">
+                    <div class="flex items-start gap-2 min-w-0 flex-1">
+                      <span class="w-8 h-8 rounded-xl bg-indigo-500/20 flex items-center justify-center text-base shrink-0">${u.icon}</span>
+                      <div class="min-w-0 leading-tight">
+                        <div class="font-extrabold text-xs flex items-center gap-1.5">
+                          <span class="truncate">${u.name}</span>
+                          <span class="shrink-0 flex items-center gap-0.5">${dots}</span>
+                        </div>
+                        <div class="muted-text text-[10px] mt-0.5">${u.desc(lv)}</div>
+                      </div>
+                    </div>
+                    <button type="button" data-buy-upgrade="${u.id}" ${canBuy ? '' : 'disabled'}
+                      class="shrink-0 px-2.5 py-1.5 rounded-xl text-[10.5px] font-extrabold tabular-nums ${maxed ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40' : canBuy ? 'game-btn-primary' : 'game-btn opacity-50'}">
+                      ${maxed ? 'MAX' : `✨ ${cost}`}
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+          codexContent.querySelectorAll('[data-buy-upgrade]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const id = btn.dataset.buyUpgrade;
+              const u = UPGRADES.find(x => x.id === id);
+              if (!u) return;
+              if (!persistentStats.upgrades) persistentStats.upgrades = {};
+              const curLv = Number(persistentStats.upgrades[id] || 0);
+              if (curLv >= u.max) return;
+              const cost = u.costs[curLv];
+              if ((persistentStats.stardust || 0) < cost) return;
+              persistentStats.stardust -= cost;
+              persistentStats.upgrades[id] = curLv + 1;
+              saveStats();
+              updateStartStatsUI();
+              AudioFX.playMissionClear();
+              triggerHaptic(18);
+              showToast(`✨ อัปเกรด "${u.name}" เป็น LV.${curLv + 1} สำเร็จ!`);
+              renderCodexTab();
+            });
+          });
         } else if (tab === 'achievements') {
           const doneSet = new Set(persistentStats.achievements);
           codexContent.innerHTML = `
@@ -1558,6 +1828,16 @@
             : `<div class="glass-panel rounded-xl p-6 text-center muted-text">ยังไม่มีประวัติคะแนน ลองเล่นให้จบรอบแรกก่อนนะ!</div>`;
 
           codexContent.innerHTML = `
+            <div class="grid grid-cols-2 gap-1.5 mb-1.5 text-center">
+              <div class="glass-panel rounded-xl p-2">
+                <div class="muted-text text-[9px]">ผงดาวสะสม</div>
+                <div class="best-accent font-extrabold text-sm tabular-nums">✨ ${(persistentStats.stardust || 0).toLocaleString('th-TH')}</div>
+              </div>
+              <div class="glass-panel rounded-xl p-2">
+                <div class="muted-text text-[9px]">เล่นต่อเนื่อง</div>
+                <div class="text-orange-400 font-extrabold text-sm tabular-nums">🔥 ${persistentStats.dailyStreak || 0} วัน</div>
+              </div>
+            </div>
             <div class="grid grid-cols-3 gap-1.5 mb-2 text-center">
               <div class="glass-panel rounded-xl p-2">
                 <div class="muted-text text-[9px]">คอมโบสูงสุด</div>
@@ -1628,7 +1908,10 @@
 
         const mInfo = GAME_MODES[state.gameMode] || GAME_MODES.classic;
         g.fillStyle = '#cbd5e1'; g.font = '600 22px Prompt, Inter, sans-serif';
-        g.fillText(`${mInfo.icon} โหมด${mInfo.name} • LV.${state.level}`, 300, 145);
+        const modeLine = state.gameMode === 'challenge' && state.activeSeed
+          ? `${mInfo.icon} ท้าดวล #${state.activeSeed} • LV.${state.level}`
+          : `${mInfo.icon} โหมด${mInfo.name} • LV.${state.level}`;
+        g.fillText(modeLine, 300, 145);
 
         drawPlanetArt(g, 300, 305, 92, state.highestTier, 0, 0, false, false, false);
 
@@ -1658,7 +1941,10 @@
 
       function copyScoreText() {
         const mInfo = GAME_MODES[state.gameMode] || GAME_MODES.classic;
-        const text = `🌌 COSMIC MERGE (${mInfo.name})\n🏆 คะแนน: ${state.score.toLocaleString('th-TH')} แต้ม (LV.${state.level})\n🪐 ระดับสูงสุด: ${getTierName(state.highestTier)} | 🔥 คอมโบสูงสุด x${state.runBestCombo}`;
+        let text = `🌌 COSMIC MERGE (${mInfo.name})\n🏆 คะแนน: ${state.score.toLocaleString('th-TH')} แต้ม (LV.${state.level})\n🪐 ระดับสูงสุด: ${getTierName(state.highestTier)} | 🔥 คอมโบสูงสุด x${state.runBestCombo}`;
+        if (state.gameMode === 'challenge' && state.activeSeed) {
+          text += `\n⚔️ รหัสท้าดวล: #${state.activeSeed}\n🔗 เล่นแข่งกันเลย: ${buildChallengeUrl(state.activeSeed, state.score)}`;
+        }
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text).then(() => showToast('📋 คัดลอกข้อความคะแนนแล้ว!')).catch(() => fallbackCopy(text));
         } else {
@@ -1676,43 +1962,80 @@
       }
 
       // ==========================================
-      // 7. BOSS, MISSIONS & CHALLENGES
+      // 7. BOSS ARCHETYPES, MISSIONS & AUTO-SAVE
       // ==========================================
       function spawnCosmicBoss(level) {
         if (state.boss) return;
         const maxHp = 3 + Math.floor(level / 3);
+        const archIdx = Math.max(0, Math.floor(level / 3) - 1) % BOSS_TYPES.length;
+        const arch = BOSS_TYPES[archIdx];
         state.boss = {
+          type: arch.id,
+          name: arch.name,
+          icon: arch.icon,
+          c1: arch.c1,
+          c2: arch.c2,
+          accent: arch.accent,
           x: WORLD_W / 2,
           y: 175,
           r: 30,
           hp: maxHp,
           maxHp,
+          shield: arch.shield || 0,
+          maxShield: arch.shield || 0,
           dir: 1,
-          hitFlash: 0
+          speed: arch.speed,
+          hitFlash: 0,
+          abilityTimer: 5.5,
+          abilityActiveTimer: 0,
+          enraged: false
         };
         AudioFX.playHazard();
         triggerHaptic([35, 30, 35]);
-        showBanner(`👾 บอสอวกาศปรากฏตัว! (HP ${maxHp}) รวมดาวใกล้ๆ หรือยิงเลเซอร์ปราบ!`, 'bg-rose-600/95 text-white border border-rose-300/80', 3.4);
+        const shieldTxt = arch.shield ? ` • เกราะ ${arch.shield}` : '';
+        showBanner(`${arch.icon} ${arch.name} (HP ${maxHp}${shieldTxt}) • ${arch.hint}`, 'bg-rose-600/95 text-white border border-rose-300/80', 3.4);
       }
 
-      function damageBoss(dmg, srcX, srcY) {
+      function damageBoss(dmg, srcX, srcY, sourceType) {
         const b = state.boss;
         if (!b) return;
-        b.hp -= dmg;
+        const bdLv = getUpgradeLevel('bossDamage');
+        let finalDmg = dmg;
+        if ((sourceType === 'laser' && bdLv >= 1) || (sourceType === 'bomb' && bdLv >= 2) || (sourceType === 'ult' && bdLv >= 3)) {
+          finalDmg += 1;
+        }
         b.hitFlash = 0.25;
         AudioFX.playBossHit();
         triggerHaptic(22);
-
         state.laserBeams.push({ x1: srcX, y1: srcY, x2: b.x, y2: b.y, life: 0.22, maxLife: 0.22 });
-        spawnBurst(b.x, b.y, '#fb7185', '#fde047', 16);
-        state.popups.push({ x: b.x, y: b.y - b.r - 12, text: `-${dmg} HP`, color: '#fb7185', life: 0.85, maxLife: 0.85 });
+
+        if (b.shield > 0) {
+          const isHeavy = sourceType === 'laser' || sourceType === 'bomb' || sourceType === 'ult' || state.comboCount >= 2 || finalDmg >= 2;
+          b.shield = Math.max(0, b.shield - 1);
+          spawnBurst(b.x, b.y, '#67e8f9', '#bae6fd', 18);
+          if (isHeavy) {
+            const hpDmg = Math.max(1, finalDmg - 1);
+            b.hp -= hpDmg;
+            state.popups.push({ x: b.x, y: b.y - b.r - 12, text: `💥 เจาะเกราะ! -${hpDmg}`, color: '#67e8f9', life: 0.9, maxLife: 0.9 });
+          } else {
+            state.popups.push({ x: b.x, y: b.y - b.r - 12, text: '🛡️ เกราะรับไว้!', color: '#67e8f9', life: 0.85, maxLife: 0.85 });
+            return;
+          }
+        } else {
+          b.hp -= finalDmg;
+          spawnBurst(b.x, b.y, '#fb7185', '#fde047', 16);
+          state.popups.push({ x: b.x, y: b.y - b.r - 12, text: `-${finalDmg} HP`, color: '#fb7185', life: 0.85, maxLife: 0.85 });
+        }
 
         if (b.hp <= 0) {
-          const bx = b.x, by = b.y;
+          const bx = b.x, by = b.y, bName = b.name || 'บอสอวกาศ';
           state.boss = null;
           persistentStats.totalBosses += 1;
           saveStats();
           unlockAchievement('boss_slayer');
+
+          const sdReward = 35 + state.level * 5;
+          awardStardust(sdReward);
 
           state.hitStopTimer = 0.08;
           state.shakeTime = 0.5;
@@ -1722,20 +2045,191 @@
           spawnBurst(bx, by, '#fde047', '#f43f5e', 42);
           state.shockwaves.push({ x: bx, y: by, r: 16, maxR: 250, alpha: 1, color: '#fde047' });
           addEnergy(150);
-          addScore(1500, bx, by, '#fde047', '👾 ปราบบอสสำเร็จ +1,500!');
-          showBanner('🏆 ปราบบอสอวกาศสำเร็จ! +1,500 แต้ม & เติมพลังงาน +150%!', 'bg-gradient-to-r from-amber-400 to-rose-500 text-slate-950 border border-amber-200', 3.2);
+          addScore(1500, bx, by, '#fde047', `🏆 ปราบ${bName} +1,500!`);
+          showBanner(`🏆 ปราบ${bName}สำเร็จ! +1,500 แต้ม • +${sdReward} ✨ • +150% พลัง!`, 'bg-gradient-to-r from-amber-400 to-rose-500 text-slate-950 border border-amber-200', 3.4);
           updateHUD();
         }
+      }
+
+      function attachMissionLabel(m) {
+        if (!m) return null;
+        if (m.type === 'merges') m.label = (obj) => `รวมดาว ${obj.target} ครั้ง (${obj.progress}/${obj.target})`;
+        else if (m.type === 'tier') m.label = (obj) => `สร้าง ${getTierName(obj.targetTier)}`;
+        else if (m.type === 'combo') m.label = (obj) => `ทำคอมโบ x${obj.targetCombo}`;
+        else m.label = () => 'ภารกิจท้าทาย';
+        return m;
       }
 
       function generateMission() {
         const idx = state.missionsDone;
         const pool = [
-          { type: 'merges', target: 5 + Math.min(8, idx * 2), progress: 0, reward: 250 + idx * 50, label: (m) => `รวมดาว ${m.target} ครั้ง (${m.progress}/${m.target})` },
-          { type: 'tier', targetTier: Math.min(7, 3 + Math.floor(idx / 2)), target: 1, progress: 0, reward: 350 + idx * 80, label: (m) => `สร้าง ${getTierName(m.targetTier)}` },
-          { type: 'combo', targetCombo: idx < 2 ? 2 : 3, target: 1, progress: 0, reward: 300 + idx * 70, label: (m) => `ทำคอมโบ x${m.targetCombo}` }
+          { type: 'merges', target: 5 + Math.min(8, idx * 2), progress: 0, reward: 250 + idx * 50 },
+          { type: 'tier', targetTier: Math.min(7, 3 + Math.floor(idx / 2)), target: 1, progress: 0, reward: 350 + idx * 80 },
+          { type: 'combo', targetCombo: idx < 2 ? 2 : 3, target: 1, progress: 0, reward: 300 + idx * 70 }
         ];
-        state.mission = pool[idx % pool.length];
+        state.mission = attachMissionLabel(pool[idx % pool.length]);
+      }
+
+      function saveRunState() {
+        if (!((state.mode === 'playing' || state.mode === 'paused') && (state.dropsCount > 0 || state.planets.length > 0))) return;
+        try {
+          const plainMission = state.mission ? {
+            type: state.mission.type,
+            target: state.mission.target,
+            targetTier: state.mission.targetTier,
+            targetCombo: state.mission.targetCombo,
+            progress: state.mission.progress,
+            reward: state.mission.reward
+          } : null;
+          const payload = {
+            v: 1,
+            savedAt: Date.now(),
+            dailyDate: state.gameMode === 'daily' ? getTodayKey() : '',
+            gameMode: state.gameMode,
+            activeSeed: state.activeSeed || '',
+            challengeTarget: state.challengeTarget || 0,
+            challengeBeaten: !!state.challengeBeaten,
+            rngState: state.rngState >>> 0,
+            score: state.score,
+            level: state.level,
+            totalMerges: state.totalMerges,
+            dropsCount: state.dropsCount,
+            missionsDone: state.missionsDone,
+            runBestCombo: state.runBestCombo,
+            highestTier: state.highestTier,
+            discovered: Array.from(state.discovered),
+            currentTier: state.currentTier,
+            nextTier: state.nextTier,
+            aimX: state.aimX,
+            timeRemaining: state.timeRemaining,
+            gravFlipCooldown: state.gravFlipCooldown,
+            gravTiltTimer: state.gravTiltTimer,
+            gravTiltDir: state.gravTiltDir,
+            pulseCharge: state.pulseCharge,
+            hazardCooldown: state.hazardCooldown,
+            windTimer: state.windTimer,
+            windDir: state.windDir,
+            boss: state.boss ? Object.assign({}, state.boss) : null,
+            bossSpawnedLevels: Array.from(state.bossSpawnedLevels),
+            mission: plainMission,
+            nextId: state.nextId,
+            planets: state.planets.map(p => ({
+              id: p.id, tier: p.tier, locked: !!p.locked,
+              wildcard: !!p.wildcard, bomb: !!p.bomb, magnet: !!p.magnet,
+              x: p.x, y: p.y, vx: p.vx, vy: p.vy, r: p.r, mass: p.mass,
+              angle: p.angle, vAngle: p.vAngle, age: p.age
+            }))
+          };
+          localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+        } catch (_) {}
+      }
+
+      function clearSavedRun() {
+        try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
+        updateResumeButtonUI();
+      }
+
+      function loadSavedRunData() {
+        try {
+          const raw = localStorage.getItem(SAVE_KEY);
+          if (!raw) return null;
+          const data = JSON.parse(raw);
+          if (!data || data.v !== 1 || !Array.isArray(data.planets)) return null;
+          if (data.gameMode === 'daily' && data.dailyDate !== getTodayKey()) {
+            localStorage.removeItem(SAVE_KEY);
+            return null;
+          }
+          return data;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function updateResumeButtonUI() {
+        if (!resumeSavedBtn) return;
+        const saved = loadSavedRunData();
+        if (!saved) {
+          resumeSavedBtn.classList.add('hidden');
+          return;
+        }
+        const mInfo = GAME_MODES[saved.gameMode] || GAME_MODES.classic;
+        const sc = Number(saved.score || 0).toLocaleString('th-TH');
+        const lv = Number(saved.level || 1);
+        resumeSavedBtn.textContent = `▶ เล่นต่อ (${mInfo.name} • ${sc} • LV.${lv})`;
+        resumeSavedBtn.classList.remove('hidden');
+      }
+
+      function restoreSavedRun() {
+        const saved = loadSavedRunData();
+        if (!saved) { updateResumeButtonUI(); return; }
+        AudioFX.unlock();
+        state.gameMode = GAME_MODES[saved.gameMode] ? saved.gameMode : 'classic';
+        state.activeSeed = saved.activeSeed || '';
+        state.challengeTarget = Number(saved.challengeTarget || 0);
+        state.challengeBeaten = !!saved.challengeBeaten;
+        if (state.gameMode === 'daily' || state.gameMode === 'challenge') {
+          state.spawnRng = initSeededRng(saved.rngState || hashSeedString(state.activeSeed || getTodayKey()));
+        } else {
+          state.spawnRng = Math.random;
+          state.rngState = 0;
+        }
+        state.score = Number(saved.score || 0);
+        state.level = Math.max(1, Number(saved.level || 1));
+        state.totalMerges = Number(saved.totalMerges || 0);
+        state.dropsCount = Number(saved.dropsCount || 0);
+        state.missionsDone = Number(saved.missionsDone || 0);
+        state.runBestCombo = Number(saved.runBestCombo || 0);
+        state.highestTier = Number(saved.highestTier || 0);
+        state.discovered = new Set(Array.isArray(saved.discovered) ? saved.discovered : [0, 1]);
+        state.currentTier = typeof saved.currentTier === 'number' ? saved.currentTier : 0;
+        state.nextTier = typeof saved.nextTier === 'number' ? saved.nextTier : 1;
+        state.aimX = typeof saved.aimX === 'number' ? saved.aimX : WORLD_W / 2;
+        state.timeRemaining = typeof saved.timeRemaining === 'number' ? saved.timeRemaining : TIME_ATTACK_SECONDS;
+        state.gravFlipCooldown = typeof saved.gravFlipCooldown === 'number' ? saved.gravFlipCooldown : 20;
+        state.gravTiltTimer = Number(saved.gravTiltTimer || 0);
+        state.gravTiltDir = Number(saved.gravTiltDir || 0);
+        state.pulseCharge = typeof saved.pulseCharge === 'number' ? saved.pulseCharge : 50;
+        state.hazardCooldown = typeof saved.hazardCooldown === 'number' ? saved.hazardCooldown : 24;
+        state.windTimer = Number(saved.windTimer || 0);
+        state.windDir = Number(saved.windDir || 1);
+        state.boss = saved.boss ? Object.assign({}, saved.boss) : null;
+        state.bossSpawnedLevels = new Set(Array.isArray(saved.bossSpawnedLevels) ? saved.bossSpawnedLevels : []);
+        state.mission = saved.mission ? attachMissionLabel(Object.assign({}, saved.mission)) : null;
+        if (!state.mission) generateMission();
+        state.nextId = Math.max(1, Number(saved.nextId || 1));
+        state.planets = saved.planets.map(p => Object.assign({}, p, { scaleAnim: 1 }));
+        state.particles = [];
+        state.shockwaves = [];
+        state.popups = [];
+        state.laserBeams = [];
+        state.lightningArcs = [];
+        state.dropTimer = 0;
+        state.comboCount = 0;
+        state.comboTimer = 0;
+        state.feverTimer = 0;
+        state.hitStopTimer = 0;
+        state.dangerTimer = 0;
+        state.laserMode = false;
+        state.bannerTimer = 0;
+        state.shakeTime = 0;
+        state.ultimateFlash = 0;
+        state.keys.left = false;
+        state.keys.right = false;
+        state.mode = 'playing';
+
+        syncModePillsUI();
+        updateChallengeBannerUI();
+        startOverlay.classList.add('hidden');
+        pauseOverlay.classList.add('hidden');
+        gameOverOverlay.classList.add('hidden');
+        codexModal.classList.add('hidden');
+        shareModal.classList.add('hidden');
+        lastTime = performance.now();
+        if (AudioFX.isBgmEnabled()) AudioFX.startBGM();
+        buildEvolutionBar();
+        drawNextPreview();
+        updateHUD();
+        showToast('▶ กู้คืนเกมเดิมเรียบร้อย!');
       }
 
       function showBanner(msg, styleClass, duration) {
@@ -1886,7 +2380,11 @@
       function updateHUD() {
         scoreValEl.textContent = state.score.toLocaleString('th-TH');
         bestValEl.textContent = state.bestScore.toLocaleString('th-TH');
-        levelBadgeEl.textContent = state.gameMode === 'daily' ? `📅 LV.${state.level}` : `LV.${state.level}`;
+        levelBadgeEl.textContent = state.gameMode === 'daily'
+          ? `📅 LV.${state.level}`
+          : state.gameMode === 'challenge'
+            ? `⚔️ LV.${state.level}`
+            : `LV.${state.level}`;
 
         if (state.mission) missionTextEl.textContent = state.mission.label(state.mission);
 
@@ -1968,10 +2466,11 @@
         if (state.dropsCount >= 5) {
           if (state.dropsCount % 22 === 0) return -3; // Guaranteed Nova Bomb every 22 drops
           if (state.dropsCount % 16 === 0) return -2; // Guaranteed Rainbow Wildcard every 16 drops
+          const luck = getUpgradeLevel('specialLuck') * 0.015;
           const sp = rng();
-          if (sp < 0.055) return -2;
-          if (state.dropsCount >= 7 && sp < 0.105) return -3;
-          if (state.dropsCount >= 6 && sp < 0.155) return -4;
+          if (sp < 0.055 + luck) return -2;
+          if (state.dropsCount >= 7 && sp < 0.105 + luck * 2) return -3;
+          if (state.dropsCount >= 6 && sp < 0.155 + luck * 3) return -4;
         }
         const maxSpawn = Math.min(4, Math.max(2, state.highestTier + (state.level >= 3 ? 1 : 0)));
         const r = rng();
@@ -2007,7 +2506,17 @@
         state.popups = [];
         state.laserBeams = [];
         state.lightningArcs = [];
-        state.spawnRng = state.gameMode === 'daily' ? createDailyRng() : Math.random;
+        if (state.gameMode === 'daily') {
+          state.spawnRng = createDailyRng();
+        } else if (state.gameMode === 'challenge') {
+          if (!state.activeSeed) state.activeSeed = generateChallengeCode();
+          state.spawnRng = initSeededRng(hashSeedString(state.activeSeed));
+        } else {
+          state.spawnRng = Math.random;
+          state.rngState = 0;
+        }
+        state.challengeBeaten = false;
+        state.lastRunStardust = 0;
         state.currentTier = 0;
         state.nextTier = 1;
         state.aimX = WORLD_W / 2;
@@ -2021,7 +2530,7 @@
         state.gravTiltTimer = 0;
         state.gravTiltDir = 0;
         state.dangerTimer = 0;
-        state.pulseCharge = 50;
+        state.pulseCharge = 50 + getUpgradeLevel('startEnergy') * 15;
         state.laserMode = false;
         state.hazardCooldown = 26;
         state.windTimer = 0;
@@ -2034,6 +2543,8 @@
         state.mode = startImmediately ? 'playing' : 'start';
 
         generateMission();
+        syncModePillsUI();
+        updateChallengeBannerUI();
         startOverlay.classList.toggle('hidden', startImmediately);
         pauseOverlay.classList.add('hidden');
         gameOverOverlay.classList.add('hidden');
@@ -2041,11 +2552,14 @@
         shareModal.classList.add('hidden');
 
         if (startImmediately) {
+          clearSavedRun();
           persistentStats.totalGames += 1;
           saveStats();
+          recordDailyStreak();
           if (AudioFX.isBgmEnabled()) AudioFX.startBGM();
         } else {
           AudioFX.stopBGM();
+          updateResumeButtonUI();
         }
 
         buildEvolutionBar();
@@ -2090,6 +2604,7 @@
         state.aimX = clampAim(state.aimX);
         drawNextPreview();
         updateHUD();
+        saveRunState();
       }
 
       function triggerSwapHelper() {
@@ -2161,7 +2676,7 @@
           state.laserMode = false;
           addEnergy(-COST_LASER);
           AudioFX.playLaser();
-          damageBoss(2, WORLD_W / 2, 20);
+          damageBoss(2, WORLD_W / 2, 20, 'laser');
           updateHUD();
           return;
         }
@@ -2218,7 +2733,7 @@
         AudioFX.playUltimate();
 
         // Heavy damage to Cosmic Boss if present!
-        if (state.boss) damageBoss(3, WORLD_W / 2, WORLD_H * 0.55);
+        if (state.boss) damageBoss(3, WORLD_W / 2, WORLD_H * 0.55, 'ult');
 
         state.shockwaves.push({ x: WORLD_W / 2, y: WORLD_H * 0.55, r: 18, maxR: WORLD_W * 1.4, alpha: 1.0, color: '#fbbf24' });
         state.shockwaves.push({ x: WORLD_W / 2, y: WORLD_H * 0.55, r: 8, maxR: WORLD_W * 1.15, alpha: 0.95, color: '#e879f9' });
@@ -2269,11 +2784,22 @@
         state.laserMode = false;
         state.keys.left = false;
         state.keys.right = false;
+        clearSavedRun();
         AudioFX.stopBGM();
         AudioFX.playGameOver();
 
         let isNewBest = false;
         if (state.score > state.bestScore) { state.bestScore = state.score; saveBest(); isNewBest = true; }
+        const runSd = state.score >= 100 ? Math.max(5, Math.floor(state.score / 250)) : 0;
+        state.lastRunStardust = runSd;
+        awardStardust(runSd);
+
+        let beatChallenge = false;
+        if (state.gameMode === 'challenge' && state.challengeTarget > 0 && state.score > state.challengeTarget) {
+          beatChallenge = true;
+          state.challengeBeaten = true;
+          unlockAchievement('challenge_win');
+        }
         recordRunToLeaderboard();
         updateHUD();
 
@@ -2281,10 +2807,12 @@
         gameOverTitle.textContent = reason === 'time_up' ? 'หมดเวลา!' : 'จบเกม!';
         gameOverSub.textContent = reason === 'time_up' ? 'ครบ 3 นาทีแล้ว มาดูผลงานกันเลย!' : 'วงโคจรเต็มเกินขีดจำกัดแล้ว';
         newBestTag.classList.toggle('hidden', !isNewBest);
+        if (challengeWinTag) challengeWinTag.classList.toggle('hidden', !beatChallenge);
         finalScoreEl.textContent = state.score.toLocaleString('th-TH');
         finalLevelEl.textContent = `${mInfo.name} • LV.${state.level}`;
         finalTierEl.textContent = getTierName(state.highestTier);
         finalMergesEl.textContent = `${state.totalMerges} / x${state.runBestCombo}`;
+        if (finalStardustEl) finalStardustEl.textContent = `+${runSd.toLocaleString('th-TH')} ✨`;
         gameOverOverlay.classList.remove('hidden');
       }
 
@@ -2292,6 +2820,7 @@
         if (state.codexOpen) { closeCodex(); return; }
         if (state.mode === 'playing') {
           state.mode = 'paused'; state.laserMode = false; state.keys.left = false; state.keys.right = false;
+          saveRunState();
           AudioFX.stopBGM();
           const mInfo = GAME_MODES[state.gameMode] || GAME_MODES.classic;
           pauseModeLabel.textContent = `${mInfo.icon} โหมด${mInfo.name}`;
@@ -2395,14 +2924,63 @@
           }
         }
 
-        // Cosmic Boss gentle patrol
+        // Cosmic Boss patrol & archetype abilities
+        let bossLiftActive = false;
         if (state.boss) {
           const b = state.boss;
-          b.x += b.dir * 52 * dt;
+          const spd = b.speed || 52;
+          b.x += b.dir * spd * dt;
           if (b.x < WALL_PAD + b.r + 18) { b.x = WALL_PAD + b.r + 18; b.dir = 1; }
           if (b.x > WORLD_W - WALL_PAD - b.r - 18) { b.x = WORLD_W - WALL_PAD - b.r - 18; b.dir = -1; }
-          b.y = 175 + Math.sin(state.time * 2.4) * 14;
+          b.y = 175 + Math.sin(state.time * (b.type === 'quantum' ? 3.8 : 2.4)) * 14;
           if (b.hitFlash > 0) b.hitFlash = Math.max(0, b.hitFlash - dt);
+
+          if (b.type === 'gravity') {
+            if (b.abilityActiveTimer > 0) {
+              b.abilityActiveTimer = Math.max(0, b.abilityActiveTimer - dt);
+              bossLiftActive = true;
+            } else {
+              b.abilityTimer -= dt;
+              if (b.abilityTimer <= 0) {
+                b.abilityActiveTimer = 1.8;
+                b.abilityTimer = 6.5;
+                showToast('🌀 บอสหลุมดำดึงแรงโน้มถ่วงขึ้น!');
+              }
+            }
+          } else if (b.type === 'summoner') {
+            b.abilityTimer -= dt;
+            if (b.abilityTimer <= 0) {
+              b.abilityTimer = 9.0;
+              const lockedCount = state.planets.filter(p => p.locked).length;
+              if (lockedCount < 2) {
+                const candidates = state.planets.filter(p => !p.locked && !p.wildcard && !p.bomb && !p.magnet && p.tier >= 0 && p.tier <= 2);
+                if (candidates.length > 0) {
+                  const pick = candidates[Math.floor(Math.random() * candidates.length)];
+                  pick.locked = true;
+                  state.laserBeams.push({ x1: b.x, y1: b.y, x2: pick.x, y2: pick.y, life: 0.35, maxLife: 0.35 });
+                  spawnBurst(pick.x, pick.y, '#fb923c', '#fde047', 12);
+                  showToast('☄️ จอมเวทอุกกาบาตเสกหินล็อก 1 ลูก!');
+                }
+              }
+            }
+          } else if (b.type === 'quantum') {
+            b.abilityTimer -= dt;
+            if (b.abilityTimer <= 0) {
+              b.abilityTimer = 7.0;
+              spawnBurst(b.x, b.y, '#f43f5e', '#fde047', 14);
+              const targetX = b.x < WORLD_W / 2 ? WORLD_W - WALL_PAD - b.r - 24 : WALL_PAD + b.r + 24;
+              b.x = Math.max(WALL_PAD + b.r + 18, Math.min(WORLD_W - WALL_PAD - b.r - 18, targetX));
+              b.dir = b.x < WORLD_W / 2 ? 1 : -1;
+              spawnBurst(b.x, b.y, '#38bdf8', '#fde047', 14);
+            }
+            if (b.hp <= b.maxHp / 2 && !b.enraged) {
+              b.enraged = true;
+              b.speed = (b.speed || 82) + 28;
+              state.windTimer = 3.0;
+              state.windDir = Math.random() < 0.5 ? -1 : 1;
+              showBanner('⚡ บอสควอนตัมคลั่ง! พายุพลังงานพัดแรง!', 'bg-fuchsia-600 text-white border border-fuchsia-300/80', 2.8);
+            }
+          }
         }
 
         if (state.shakeTime > 0) state.shakeTime = Math.max(0, state.shakeTime - dt);
@@ -2423,6 +3001,7 @@
         for (let s = 0; s < SUBSTEPS; s++) {
           for (const p of state.planets) {
             p.vy += currentGravity * subDt;
+            if (bossLiftActive && p.y < WORLD_H * 0.72) p.vy -= 260 * subDt;
             if (tiltGravityX !== 0) p.vx += tiltGravityX * subDt;
             if (state.windTimer > 0) p.vx += state.windDir * 220 * subDt;
 
@@ -2643,7 +3222,7 @@
               triggerHaptic([30, 20, 50]);
               state.hitStopTimer = 0.055;
               AudioFX.playUltimate(1);
-              if (state.boss) damageBoss(2, bx, by);
+              if (state.boss) damageBoss(2, bx, by, 'bomb');
               if (cleared > 0) unlockAchievement('bomb_blast');
               continue;
             }
@@ -2679,18 +3258,19 @@
             saveStats();
 
             if (state.comboCount >= 4 && state.feverTimer <= 0) {
-              state.feverTimer = 8.0;
+              const feverDur = 8.0 + getUpgradeLevel('feverExtend') * 2;
+              state.feverTimer = feverDur;
               AudioFX.playFever();
               triggerHaptic([25, 30, 45]);
               unlockAchievement('combo_fever');
-              showBanner('🔥 COSMIC FEVER! แต้ม x2 & ชาร์จพลังไว 8 วินาที!', 'bg-gradient-to-r from-amber-500 via-fuchsia-500 to-cyan-500 text-white border border-amber-200', 2.6);
+              showBanner(`🔥 COSMIC FEVER! แต้ม x2 & ชาร์จพลังไว ${feverDur} วินาที!`, 'bg-gradient-to-r from-amber-500 via-fuchsia-500 to-cyan-500 text-white border border-amber-200', 2.6);
             }
 
             // Combo x3+ Chain Lightning! Zaps Cosmic Boss or shatters nearest Locked Asteroid!
             if (state.comboCount >= 3) {
               if (state.boss) {
                 state.lightningArcs.push({ x1: mx, y1: my, x2: state.boss.x, y2: state.boss.y, life: 0.32, maxLife: 0.32, color: '#38bdf8' });
-                damageBoss(1, mx, my);
+                damageBoss(1, mx, my, 'merge');
                 state.popups.push({ x: mx, y: my - 24, text: '⚡ สายฟ้าลูกโซ่!', color: '#38bdf8', life: 0.9, maxLife: 0.9 });
               } else {
                 const lockedTarget = state.planets.find(p => p.locked && !mergedIds.has(p.id));
@@ -2710,7 +3290,7 @@
             if (state.boss) {
               const distToBoss = Math.hypot(state.boss.x - mx, state.boss.y - my);
               if (distToBoss < 190 || newTier >= 5) {
-                damageBoss(newTier >= 5 ? 2 : 1, mx, my);
+                damageBoss(newTier >= 5 ? 2 : 1, mx, my, 'merge');
               }
             }
 
@@ -3307,41 +3887,114 @@
         c.translate(b.x, b.y);
         const pulse = 1 + 0.06 * Math.sin(state.time * 6);
         const r = b.r * pulse;
+        const c1 = b.c1 || '#4c0519';
+        const c2 = b.c2 || '#be123c';
+        const accent = b.accent || '#fde047';
 
         if (!state.ecoMode) {
-          c.beginPath(); c.arc(0, 0, r + 8, 0, Math.PI * 2);
-          c.fillStyle = b.hitFlash > 0 ? 'rgba(255,255,255,0.4)' : 'rgba(244, 63, 94, 0.28)'; c.fill();
+          c.beginPath(); c.arc(0, 0, r + 9, 0, Math.PI * 2);
+          c.fillStyle = b.hitFlash > 0 ? 'rgba(255,255,255,0.42)' : (b.type === 'gravity' && b.abilityActiveTimer > 0 ? 'rgba(168,85,247,0.48)' : 'rgba(244, 63, 94, 0.24)');
+          c.fill();
         }
 
-        // Rotating dark vortex aura
-        c.save();
-        c.rotate(state.time * 1.8);
-        c.strokeStyle = 'rgba(251, 113, 133, 0.75)';
-        c.lineWidth = 2.5;
-        c.setLineDash([8, 6]);
-        c.beginPath(); c.arc(0, 0, r + 6, 0, Math.PI * 2); c.stroke();
-        c.restore();
+        // Archetype outer visual motifs
+        if (b.type === 'gravity') {
+          c.save();
+          c.rotate(state.time * (b.abilityActiveTimer > 0 ? 4.2 : 1.8));
+          c.strokeStyle = b.abilityActiveTimer > 0 ? '#e879f9' : accent;
+          c.lineWidth = b.abilityActiveTimer > 0 ? 3 : 2.2;
+          c.setLineDash([8, 6]);
+          c.beginPath(); c.arc(0, 0, r + (b.abilityActiveTimer > 0 ? 12 : 6), 0, Math.PI * 2); c.stroke();
+          c.restore();
+        } else if (b.type === 'aegis' && b.shield > 0) {
+          c.save();
+          c.rotate(-state.time * 1.1);
+          c.strokeStyle = '#67e8f9';
+          c.lineWidth = 2.8;
+          c.beginPath();
+          for (let i = 0; i < 6; i++) {
+            const ang = (i * Math.PI) / 3;
+            const px = Math.cos(ang) * (r + 9);
+            const py = Math.sin(ang) * (r + 9);
+            if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+          }
+          c.closePath();
+          c.stroke();
+          c.restore();
+        } else if (b.type === 'summoner') {
+          c.save();
+          c.fillStyle = '#fde047';
+          for (let i = 0; i < 5; i++) {
+            const ang = -Math.PI + 0.4 + (i * (Math.PI - 0.8)) / 4;
+            const sx = Math.cos(ang) * (r + 1);
+            const sy = Math.sin(ang) * (r + 1);
+            const tx = Math.cos(ang) * (r + 10);
+            const ty = Math.sin(ang) * (r + 10);
+            c.beginPath();
+            c.moveTo(tx, ty);
+            c.lineTo(sx - 4, sy + 2);
+            c.lineTo(sx + 4, sy + 2);
+            c.closePath();
+            c.fill();
+          }
+          c.restore();
+        } else if (b.type === 'quantum') {
+          for (let i = 0; i < 2; i++) {
+            const ang = state.time * (b.enraged ? 6.5 : 3.8) + i * Math.PI;
+            c.beginPath();
+            c.arc(Math.cos(ang) * (r + 10), Math.sin(ang) * (r + 10), 4.5, 0, Math.PI * 2);
+            c.fillStyle = i === 0 ? '#fde047' : '#38bdf8';
+            c.fill();
+          }
+        } else {
+          c.save();
+          c.rotate(state.time * 1.8);
+          c.strokeStyle = 'rgba(251, 113, 133, 0.75)';
+          c.lineWidth = 2.5;
+          c.setLineDash([8, 6]);
+          c.beginPath(); c.arc(0, 0, r + 6, 0, Math.PI * 2); c.stroke();
+          c.restore();
+        }
 
         const grad = c.createRadialGradient(0, 0, r * 0.15, 0, 0, r);
-        grad.addColorStop(0, b.hitFlash > 0 ? '#ffffff' : '#4c0519');
-        grad.addColorStop(0.6, '#be123c');
-        grad.addColorStop(1, '#1e1b4b');
+        grad.addColorStop(0, b.hitFlash > 0 ? '#ffffff' : c1);
+        grad.addColorStop(0.62, c2);
+        grad.addColorStop(1, '#0f172a');
         c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.fillStyle = grad; c.fill();
         c.shadowBlur = 0;
 
         // Angry glowing boss eyes
-        c.fillStyle = '#fde047';
+        c.fillStyle = accent;
         c.beginPath(); c.moveTo(-12, -5); c.lineTo(-3, -1); c.lineTo(-10, 3); c.closePath(); c.fill();
         c.beginPath(); c.moveTo(12, -5); c.lineTo(3, -1); c.lineTo(10, 3); c.closePath(); c.fill();
 
-        // HP Bar above boss
-        const bw = 56, bh = 7;
+        // Compact boss name tag + HP Bar above boss
+        c.font = '700 9.5px Prompt, Inter, sans-serif';
+        c.textAlign = 'center';
+        c.fillStyle = 'rgba(248, 250, 252, 0.92)';
+        c.fillText(`${b.icon || '👾'} ${b.name || 'บอสอวกาศ'}`, 0, -r - 22);
+
+        const bw = 60, bh = 7;
         c.fillStyle = 'rgba(15, 23, 42, 0.85)';
         c.beginPath(); c.roundRect(-bw / 2, -r - 17, bw, bh, 4); c.fill();
-        c.fillStyle = '#fb7185';
+        c.fillStyle = b.shield > 0 ? '#22d3ee' : '#fb7185';
         c.beginPath(); c.roundRect(-bw / 2, -r - 17, bw * Math.max(0, b.hp / b.maxHp), bh, 4); c.fill();
         c.strokeStyle = 'rgba(255,255,255,0.45)'; c.lineWidth = 1;
         c.beginPath(); c.roundRect(-bw / 2, -r - 17, bw, bh, 4); c.stroke();
+
+        // Shield pips for Aegis boss
+        if (b.shield > 0) {
+          for (let i = 0; i < b.shield; i++) {
+            const px = -((b.shield - 1) * 9) / 2 + i * 9;
+            c.beginPath();
+            c.arc(px, -r - 32, 3.2, 0, Math.PI * 2);
+            c.fillStyle = '#67e8f9';
+            c.fill();
+            c.strokeStyle = '#0e7490';
+            c.lineWidth = 1;
+            c.stroke();
+          }
+        }
 
         c.restore();
       }
@@ -3533,13 +4186,15 @@
 
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) {
-          AudioFX.stopBgm();
+          saveRunState();
+          AudioFX.stopBGM();
         } else {
           lastTime = performance.now();
-          if (state.mode === 'playing' && AudioFX.isBgmOn()) AudioFX.startBgm();
+          if (state.mode === 'playing' && AudioFX.isBgmEnabled()) AudioFX.startBGM();
           render();
         }
       });
+      window.addEventListener('pagehide', () => saveRunState());
 
       function clientToWorld(clientX, clientY) {
         const rect = canvas.getBoundingClientRect();
@@ -3610,7 +4265,7 @@
         state.ecoMode = !!enabled;
         try { localStorage.setItem(ECO_KEY, state.ecoMode ? '1' : '0'); } catch (_) {}
         const statusTxt = state.ecoMode ? 'เปิด (35fps)' : 'ปิด';
-        if (ecoStartLabel) ecoStartLabel.textContent = `โหมดเย็น (ลด CPU/GPU): ${statusTxt}`;
+        if (ecoStartLabel) ecoStartLabel.textContent = `โหมดเย็น: ${statusTxt}`;
         if (ecoPauseLabel) ecoPauseLabel.textContent = `🌿 โหมดเย็น (ลด CPU/GPU): ${statusTxt}`;
         if (ecoStartBtn) ecoStartBtn.classList.toggle('active', state.ecoMode);
         if (ecoPauseBtn) ecoPauseBtn.classList.toggle('active', state.ecoMode);
@@ -3646,6 +4301,7 @@
         btn.addEventListener('click', () => {
           state.gameMode = btn.dataset.mode || 'classic';
           document.querySelectorAll('.mode-pill').forEach(b => b.classList.toggle('active', b === btn));
+          updateChallengeBannerUI();
         });
       });
 
@@ -3665,9 +4321,65 @@
       startBtn.addEventListener('click', () => { AudioFX.unlock(); resetGame(true); });
       resumeBtn.addEventListener('click', togglePause);
       pauseRestartBtn.addEventListener('click', () => { AudioFX.unlock(); resetGame(true); });
-      backToMenuBtn.addEventListener('click', () => resetGame(false));
+      backToMenuBtn.addEventListener('click', () => { saveRunState(); resetGame(false); });
       playAgainBtn.addEventListener('click', () => { AudioFX.unlock(); resetGame(true); });
       overToMenuBtn.addEventListener('click', () => resetGame(false));
+
+      if (resumeSavedBtn) resumeSavedBtn.addEventListener('click', restoreSavedRun);
+      if (challengeToggleBtn && challengePanel) {
+        challengeToggleBtn.addEventListener('click', () => challengePanel.classList.toggle('hidden'));
+      }
+      if (cancelChallengeBtn) {
+        cancelChallengeBtn.addEventListener('click', () => {
+          state.activeSeed = '';
+          state.challengeTarget = 0;
+          state.gameMode = 'classic';
+          syncModePillsUI();
+          updateChallengeBannerUI();
+          try { history.replaceState(null, '', location.pathname); } catch (_) {}
+          showToast('ยกเลิกโหมดท้าดวลแล้ว');
+        });
+      }
+      if (playSeedBtn && seedInput) {
+        playSeedBtn.addEventListener('click', () => {
+          const clean = sanitizeSeed(seedInput.value);
+          if (!clean) { showToast('⚠️ กรุณาใส่รหัสท้าดวลก่อนนะ'); return; }
+          state.activeSeed = clean;
+          state.challengeTarget = 0;
+          state.gameMode = 'challenge';
+          challengePanel.classList.add('hidden');
+          AudioFX.unlock();
+          resetGame(true);
+        });
+      }
+      if (createChallengeBtn) {
+        createChallengeBtn.addEventListener('click', () => {
+          const code = generateChallengeCode();
+          state.activeSeed = code;
+          state.challengeTarget = 0;
+          state.gameMode = 'challenge';
+          if (seedInput) seedInput.value = code;
+          syncModePillsUI();
+          updateChallengeBannerUI();
+          const url = buildChallengeUrl(code, 0);
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url).then(() => showToast(`🔗 คัดลอกลิงก์ท้าดวล #${code} แล้ว!`)).catch(() => fallbackCopy(url));
+          } else {
+            fallbackCopy(url);
+          }
+        });
+      }
+      if (copyChallengeLinkBtn) {
+        copyChallengeLinkBtn.addEventListener('click', () => {
+          const code = state.activeSeed || generateChallengeCode();
+          const url = buildChallengeUrl(code, state.score);
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url).then(() => showToast(`🔗 คัดลอกลิงก์ท้าดวล #${code} แล้ว!`)).catch(() => fallbackCopy(url));
+          } else {
+            fallbackCopy(url);
+          }
+        });
+      }
 
       openSkinsStartBtn.addEventListener('click', () => openCodex('skins'));
       openCodexStartBtn.addEventListener('click', () => openCodex('codex'));
@@ -3732,11 +4444,34 @@
         loadSavedPrefs();
         let savedEco = false; try { savedEco = localStorage.getItem(ECO_KEY) === '1'; } catch (_) {}
         applyEcoMode(savedEco, true);
+
+        // Parse optional Challenge Link query params (?seed=XXX&target=NNN)
+        try {
+          const params = new URLSearchParams(location.search);
+          const rawSeed = sanitizeSeed(params.get('seed'));
+          if (rawSeed) {
+            state.activeSeed = rawSeed;
+            const tVal = parseInt(params.get('target') || '0', 10);
+            state.challengeTarget = !Number.isNaN(tVal) && tVal > 0 ? tVal : 0;
+            state.gameMode = 'challenge';
+          }
+        } catch (_) {}
+
         resetGame(false);
         resizeCanvas();
         startLoop();
         if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-          navigator.serviceWorker.register('./sw.js').catch(() => {});
+          navigator.serviceWorker.register('./sw.js').then((reg) => {
+            reg.addEventListener('updatefound', () => {
+              const nw = reg.installing;
+              if (!nw) return;
+              nw.addEventListener('statechange', () => {
+                if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+                  showToast('✨ มีเวอร์ชันใหม่พร้อมใช้งาน รีเฟรชหน้าเพื่ออัปเดต');
+                }
+              });
+            });
+          }).catch(() => {});
         }
       };
     })();
