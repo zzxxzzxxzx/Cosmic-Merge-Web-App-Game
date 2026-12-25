@@ -22,8 +22,10 @@
   <style>
     :root {
       color-scheme: dark;
-      --chrome-h: 306px;
-      --frame-w: min(calc(100vw - 18px), calc((100dvh - var(--chrome-h)) * 420 / 580), 660px);
+      --safe-v: calc(env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px));
+      --safe-h: calc(env(safe-area-inset-left, 0px) + env(safe-area-inset-right, 0px));
+      --chrome-h: 316px;
+      --frame-w: min(calc(100vw - 18px - var(--safe-h)), calc((100dvh - var(--chrome-h) - var(--safe-v)) * 420 / 580), 660px);
 
       --bg-page: radial-gradient(circle at 20% 10%, #232866 0%, #0d1030 45%, #050714 100%);
       --text-main: #f8fafc;
@@ -70,10 +72,15 @@
     html, body {
       margin: 0;
       padding: 0;
+      position: fixed;
+      inset: 0;
       width: 100%;
-      height: 100dvh;
+      height: 100%;
       overflow: hidden;
       overscroll-behavior: none;
+      touch-action: manipulation;
+      -webkit-text-size-adjust: 100%;
+      -webkit-touch-callout: none;
       font-family: 'Prompt', 'Inter', system-ui, -apple-system, sans-serif;
       background: var(--bg-page);
       color: var(--text-main);
@@ -219,7 +226,7 @@
       width: var(--frame-w);
       max-width: 100%;
       aspect-ratio: 420 / 580;
-      max-height: calc(100dvh - var(--chrome-h));
+      max-height: min(100%, calc(100dvh - var(--chrome-h) - var(--safe-v)));
       margin: 0 auto;
       border-radius: 24px;
       overflow: hidden;
@@ -242,6 +249,7 @@
       width: 100%;
       height: 100%;
       cursor: crosshair;
+      touch-action: none;
     }
     .pulse-ready { animation: pulseGlow 1.5s ease-in-out infinite; }
     @keyframes pulseGlow {
@@ -287,8 +295,8 @@
 
     @media (min-width: 700px) and (min-height: 880px) {
       :root {
-        --chrome-h: 320px;
-        --frame-w: min(calc(100vw - 36px), calc((100dvh - var(--chrome-h)) * 420 / 580), 680px);
+        --chrome-h: 324px;
+        --frame-w: min(calc(100vw - 36px - var(--safe-h)), calc((100dvh - var(--chrome-h) - var(--safe-v)) * 420 / 580), 680px);
       }
       .canvas-shell { border-radius: 28px; }
       .skill-btn { min-height: 70px; }
@@ -1193,6 +1201,8 @@
 
       let dpr = 1;
       let scale = 1;
+      let offsetX = 0;
+      let offsetY = 0;
       let rafId = null;
       let lastTime = 0;
       let toastTimeout = null;
@@ -1830,7 +1840,9 @@
         if (typeof planetSpriteCache !== 'undefined') planetSpriteCache.clear();
         canvas.width = Math.max(1, Math.round(rect.width * dpr));
         canvas.height = Math.max(1, Math.round(rect.height * dpr));
-        scale = rect.width / WORLD_W;
+        scale = Math.min(rect.width / WORLD_W, rect.height / WORLD_H);
+        offsetX = (rect.width - WORLD_W * scale) / 2;
+        offsetY = (rect.height - WORLD_H * scale) / 2;
         render();
       }
 
@@ -3336,8 +3348,9 @@
       function render() {
         const isLight = state.theme === 'light';
         ctx.save();
-        ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
-        ctx.clearRect(0, 0, WORLD_W, WORLD_H);
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * offsetX, dpr * offsetY);
 
         if (state.shakeTime > 0) {
           const mag = state.shakeMag * (state.shakeTime / 0.35);
@@ -3529,7 +3542,10 @@
 
       function clientToWorld(clientX, clientY) {
         const rect = canvas.getBoundingClientRect();
-        return { x: ((clientX - rect.left) / Math.max(1, rect.width)) * WORLD_W, y: ((clientY - rect.top) / Math.max(1, rect.height)) * WORLD_H };
+        return {
+          x: (clientX - rect.left - offsetX) / Math.max(0.001, scale),
+          y: (clientY - rect.top - offsetY) / Math.max(0.001, scale)
+        };
       }
 
       canvas.addEventListener('pointerdown', (e) => {
@@ -3675,8 +3691,37 @@
       laserBtn.addEventListener('click', toggleLaserMode);
       ultBtn.addEventListener('click', triggerUltimate);
 
+      // Prevent pinch-zoom, double-tap zoom, and trackpad zoom on iOS Safari / iPhone PWA
+      document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
+      document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false });
+      document.addEventListener('gestureend', (e) => e.preventDefault(), { passive: false });
+      document.addEventListener('touchstart', (e) => {
+        if (e.touches && e.touches.length > 1) e.preventDefault();
+      }, { passive: false });
+      document.addEventListener('touchmove', (e) => {
+        if ((e.touches && e.touches.length > 1) || (typeof e.scale === 'number' && e.scale !== 1)) {
+          e.preventDefault();
+        }
+      }, { passive: false });
+      let lastTouchEndTime = 0;
+      document.addEventListener('touchend', (e) => {
+        const now = Date.now();
+        const t = e.target;
+        const allowTap = t && t.closest && t.closest('button, a, input, select, textarea, #codexContent');
+        if (now - lastTouchEndTime <= 300 && !allowTap) {
+          e.preventDefault();
+        }
+        lastTouchEndTime = now;
+      }, { passive: false });
+      document.addEventListener('wheel', (e) => {
+        if (e.ctrlKey) e.preventDefault();
+      }, { passive: false });
+
       window.addEventListener('resize', resizeCanvas);
-      window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 120));
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', resizeCanvas);
+      }
+      window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 150));
       if (typeof ResizeObserver !== 'undefined') {
         const ro = new ResizeObserver(() => resizeCanvas());
         ro.observe(canvasShell);

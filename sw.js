@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cosmic-merge-pwa-v1';
+const CACHE_NAME = 'cosmic-merge-pwa-v2';
 const ASSETS = [
   './',
   './index.html',
