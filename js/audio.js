@@ -13,6 +13,7 @@ window.CM_AUDIO = (() => {
   let sfxVolume = 0.85;
   let bgmVolume = 0.70;
   let bgmTimer = null;
+  let activeBgmInterval = 0;
   let bgmStep = 0;
   let bgmMood = 'normal';
 
@@ -44,14 +45,16 @@ window.CM_AUDIO = (() => {
     if (bgmMaster) bgmMaster.gain.setValueAtTime(bgmEnabled ? bgmVolume : 0, now);
   }
 
-  function unlock() { ensureCtx(true); if (bgmEnabled) startBGM(); }
+  function unlock() {
+    ensureCtx(true);
+  }
   function setMuted(val) { sfxMuted = !!val; applyGains(); }
   function isMuted() { return sfxMuted; }
-  function setBgmEnabled(val) {
+  function setBgmEnabled(val, autoStart = false) {
     bgmEnabled = !!val;
     applyGains();
-    if (bgmEnabled) startBGM();
-    else stopBGM();
+    if (!bgmEnabled) stopBGM();
+    else if (autoStart) startBGM();
   }
   function isBgmEnabled() { return bgmEnabled; }
   function setSfxVolume(v) {
@@ -70,9 +73,8 @@ window.CM_AUDIO = (() => {
   function setBgmMood(mood) {
     if (bgmMood === mood) return;
     bgmMood = mood;
-    if (bgmTimer !== null) {
-      stopBGM();
-      if (bgmEnabled) startBGM();
+    if (bgmTimer !== null && bgmEnabled) {
+      startBGM();
     }
   }
 
@@ -111,14 +113,23 @@ window.CM_AUDIO = (() => {
   }
 
   function startBGM() {
-    stopBGM();
-    if (!bgmEnabled) return;
+    if (!bgmEnabled) {
+      stopBGM();
+      return;
+    }
     const intervalMs = bgmMood === 'danger' ? 205 : bgmMood === 'fever' ? 225 : 310;
+    // Do NOT clear/restart an already-running BGM timer of the same tempo
+    if (bgmTimer !== null && activeBgmInterval === intervalMs) return;
+    stopBGM();
+    activeBgmInterval = intervalMs;
+    const c = ensureCtx(true);
+    if (c && c.state === 'running') playBgmTick();
     bgmTimer = setInterval(playBgmTick, intervalMs);
   }
 
   function stopBGM() {
     if (bgmTimer !== null) { clearInterval(bgmTimer); bgmTimer = null; }
+    activeBgmInterval = 0;
   }
 
   function sfxOut() { return sfxMaster || (ctx && ctx.destination); }

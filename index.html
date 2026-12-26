@@ -177,7 +177,8 @@
         <canvas id="gameCanvas"></canvas>
 
         <!-- Start Overlay -->
-        <div id="startOverlay" class="overlay-sheet absolute inset-0 flex flex-col items-center justify-center p-2.5 sm:p-3 text-center z-20 overflow-y-auto">
+        <div id="startOverlay" class="overlay-sheet absolute inset-0 flex flex-col items-center p-2.5 sm:p-3 text-center z-20 overflow-y-auto">
+          <div class="my-auto w-full flex flex-col items-center">
           <div class="start-logo w-9 h-9 rounded-2xl bg-gradient-to-br from-cyan-400 via-indigo-500 to-fuchsia-500 border-2 border-white/45 border-b-4 border-b-indigo-900 flex items-center justify-center shadow-xl shadow-indigo-500/40 mb-1 shrink-0">
             <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="12" cy="12" r="5"></circle>
@@ -296,10 +297,12 @@
               </button>
             </div>
           </div>
+          </div>
         </div>
 
         <!-- Pause Overlay -->
-        <div id="pauseOverlay" class="overlay-sheet hidden absolute inset-0 flex flex-col items-center justify-center p-5 text-center z-20 overflow-y-auto">
+        <div id="pauseOverlay" class="overlay-sheet hidden absolute inset-0 flex flex-col items-center p-5 text-center z-20 overflow-y-auto">
+          <div class="my-auto w-full flex flex-col items-center">
           <div class="text-3xl mb-1">⏸️</div>
           <h2 class="text-xl sm:text-2xl font-extrabold mb-0.5" data-i18n="paused">หยุดชั่วคราว</h2>
           <p id="pauseModeLabel" class="muted-text text-xs font-semibold mb-4">โหมดปกติ</p>
@@ -320,10 +323,12 @@
               เปลี่ยนโหมดเกม
             </button>
           </div>
+          </div>
         </div>
 
         <!-- Game Over Overlay -->
-        <div id="gameOverOverlay" class="overlay-sheet hidden absolute inset-0 flex flex-col items-center justify-center p-4 text-center z-20 overflow-y-auto">
+        <div id="gameOverOverlay" class="overlay-sheet hidden absolute inset-0 flex flex-col items-center p-4 text-center z-20 overflow-y-auto">
+          <div class="my-auto w-full flex flex-col items-center">
           <div id="newBestTag" class="hidden mb-1 px-3 py-0.5 rounded-full bg-amber-400/25 border-2 border-amber-400/70 best-accent text-xs font-extrabold">
             🎉 <span data-i18n="newBest">สถิติใหม่!</span>
           </div>
@@ -375,6 +380,7 @@
             <button id="overToMenuBtn" type="button" class="game-btn py-1.5 px-4 rounded-xl muted-text text-xs font-bold" data-i18n="backMenu">
               กลับหน้าเลือกโหมด
             </button>
+          </div>
           </div>
         </div>
 
