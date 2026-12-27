@@ -1,9 +1,10 @@
-const CACHE_NAME = 'cosmic-merge-pwa-v6';
+const CACHE_NAME = 'cosmic-merge-pwa-v7';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './js/data.js',
+  './js/core.js',
   './js/audio.js',
   './js/game.js',
   './manifest.json',

@@ -438,3 +438,33 @@ body {
   #startOverlay { padding: 8px !important; }
   .start-logo { display: none !important; }
 }
+
+/* ==========================================
+   v4.0 — ACCESSIBILITY
+   ========================================== */
+:focus-visible {
+  outline: 3px solid #fde047;
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+button:focus:not(:focus-visible) { outline: none; }
+
+html.reduce-motion *,
+html.reduce-motion *::before,
+html.reduce-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+.quest-bar { height: 6px; border-radius: 999px; background: rgba(148, 163, 184, 0.25); overflow: hidden; }
+.quest-bar > i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #38bdf8, #a855f7); transition: width 0.3s; }
+.quest-bar.done > i { background: linear-gradient(90deg, #34d399, #fde047); }

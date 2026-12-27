@@ -27,7 +27,8 @@ window.CM_DATA = (() => {
     { id: 'sushi', icon: '🍱', name: 'ซูชิ & อาหารญี่ปุ่น', nameEn: 'Sushi Bar', desc: 'ข้าวปั้น แซลมอน ทาโกะยากิ ยันราเม็งยักษ์', descEn: 'Onigiri, salmon, takoyaki & ramen', cost: 0 },
     { id: 'slime', icon: '🫧', name: 'เจลลี่สไลม์', nameEn: 'Jelly Slime', desc: 'เยลลี่เด้งดึ๋งใสเงาพร้อมฟองอากาศด้านใน', descEn: 'Glossy bouncy jelly slimes', cost: 0 },
     { id: 'dessert', icon: '🍰', name: 'ขนมหวานเบเกอรี่', nameEn: 'Sweet Bakery', desc: 'มาการอง โดนัท คัพเค้ก ยันเค้กจักรวาล!', descEn: 'Macarons, donuts, cupcakes & cosmic cake!', cost: 150 },
-    { id: 'dragon', icon: '🐉', name: 'มังกรธาตุจักรวาล', nameEn: 'Elemental Dragons', desc: 'ไข่มังกร เกล็ดเพลิง สายฟ้า และมังกรบรรพกาล', descEn: 'Dragon eggs, fire scales & elder dragon', cost: 220 }
+    { id: 'dragon', icon: '🐉', name: 'มังกรธาตุจักรวาล', nameEn: 'Elemental Dragons', desc: 'ไข่มังกร เกล็ดเพลิง สายฟ้า และมังกรบรรพกาล', descEn: 'Dragon eggs, fire scales & elder dragon', cost: 220 },
+    { id: 'frost', icon: '❄️', name: 'วินเทอร์ฮอลิเดย์', nameEn: 'Winter Holiday', desc: 'ลูกบอลน้ำแข็ง เกล็ดหิมะ และของขวัญปีใหม่ (สกินเทศกาล)', descEn: 'Snowballs, snowflakes & festive gifts (seasonal)', cost: 120 }
   ];
 
   const SKIN_EXTRA = {
@@ -84,6 +85,13 @@ window.CM_DATA = (() => {
     }
   };
 
+  SKIN_EXTRA.frost = {
+    unit: 'ชิ้น', unitEn: 'treats',
+    names: ['ก้อนหิมะ', 'ลูกบอลน้ำแข็ง', 'ถุงเท้าคริสต์มาส', 'ลูกบอลประดับ', 'ขนมปังขิง', 'ต้นสนหิมะ', 'กล่องของขวัญ', 'มนุษย์หิมะ', 'กวางเรนเดียร์', 'ดาวยอดต้นคริสต์มาส'],
+    namesEn: ['Snowdrop', 'Ice Ball', 'Xmas Sock', 'Bauble', 'Gingerbread', 'Snowy Pine', 'Gift Box', 'Snowman', 'Reindeer', 'Tree-Top Star'],
+    pal: [['#f8fafc','#bae6fd'], ['#e0f2fe','#38bdf8'], ['#fecaca','#dc2626'], ['#fca5a5','#b91c1c'], ['#fdba74','#92400e'], ['#bbf7d0','#15803d'], ['#fde68a','#dc2626'], ['#ffffff','#94a3b8'], ['#d6b48c','#78350f'], ['#fef08a','#f59e0b']]
+  };
+
   const SKIN_SUBTITLES = {
     cosmic: { th: 'รวมดาวจักรวาล', en: 'Cosmic Merge Puzzle' },
     neon: { th: 'นีออนไซเบอร์พังก์', en: 'Cyberpunk Neon' },
@@ -94,7 +102,8 @@ window.CM_DATA = (() => {
     sushi: { th: 'รวมซูชิ & อาหารญี่ปุ่น', en: 'Sushi Bar Merge' },
     slime: { th: 'รวมเจลลี่สไลม์', en: 'Jelly Slime Merge' },
     dessert: { th: 'รวมขนมหวานเบเกอรี่', en: 'Sweet Bakery Merge' },
-    dragon: { th: 'รวมมังกรธาตุจักรวาล', en: 'Elemental Dragon Merge' }
+    dragon: { th: 'รวมมังกรธาตุจักรวาล', en: 'Elemental Dragon Merge' },
+    frost: { th: 'รวมของขวัญวินเทอร์', en: 'Winter Holiday Merge' }
   };
 
   const ARENA_THEMES = [
@@ -117,6 +126,8 @@ window.CM_DATA = (() => {
     gravity_flip: { name: 'สลับขั้ว', nameEn: 'Flip', icon: '🧲', desc: 'แรงโน้มถ่วงพลิก', descEn: 'Tilting gravity' },
     zen: { name: 'เซนชิลๆ', nameEn: 'Zen', icon: '🧘', desc: 'ไร้บอส ไร้พายุ', descEn: 'No hazards' },
     boss_rush: { name: 'บอสรัช', nameEn: 'Boss Rush', icon: '🔥', desc: 'สู้บอสต่อเนื่อง', descEn: 'Non-stop bosses' },
+    meteor: { name: 'ฝนดาวตก', nameEn: 'Meteor Storm', icon: '☄️', desc: 'หินล็อกถล่มถี่ๆ', descEn: 'Rocks rain down' },
+    lucky: { name: 'ดาวนำโชค', nameEn: 'Lucky Stars', icon: '🍀', desc: 'ดาวพิเศษเพียบ', descEn: 'More special orbs' },
     challenge: { name: 'ท้าดวลเพื่อน', nameEn: 'Challenge', icon: '⚔️', desc: 'ลำดับดาวชุดเดียวกับเพื่อน', descEn: 'Shared friend seed' }
   };
 
@@ -124,7 +135,8 @@ window.CM_DATA = (() => {
     { id: 'gravity', icon: '🌀', name: 'บอสหลุมดำ', nameEn: 'Black Hole', c1: '#581c87', c2: '#a855f7', accent: '#38bdf8', speed: 52, hint: 'ดึงแรงโน้มถ่วงขึ้น!', hintEn: 'Lifts gravity up!' },
     { id: 'aegis', icon: '💎', name: 'บอสคริสตัลเกราะ', nameEn: 'Crystal Aegis', c1: '#0e7490', c2: '#22d3ee', accent: '#bae6fd', speed: 46, shield: 2, hint: 'เลเซอร์/คอมโบเจาะเกราะ!', hintEn: 'Laser/combo breaks shield!' },
     { id: 'summoner', icon: '☄️', name: 'จอมเวทอุกกาบาต', nameEn: 'Meteor Mage', c1: '#7c2d12', c2: '#f97316', accent: '#fde047', speed: 56, hint: 'เสกหินล็อกเป็นระยะ!', hintEn: 'Summons locked rocks!' },
-    { id: 'quantum', icon: '⚡', name: 'บอสควอนตัม', nameEn: 'Quantum Boss', c1: '#701a75', c2: '#f43f5e', accent: '#fde047', speed: 82, hint: 'เร็วและวาร์ปได้!', hintEn: 'Fast teleporting!' }
+    { id: 'quantum', icon: '⚡', name: 'บอสควอนตัม', nameEn: 'Quantum Boss', c1: '#701a75', c2: '#f43f5e', accent: '#fde047', speed: 82, hint: 'เร็วและวาร์ปได้!', hintEn: 'Fast teleporting!' },
+    { id: 'frost', icon: '🧊', name: 'จอมราชันน้ำแข็ง', nameEn: 'Frost Warden', c1: '#0c4a6e', c2: '#7dd3fc', accent: '#f0f9ff', speed: 48, shield: 1, hint: 'แช่แข็งการหยอดชั่วขณะ!', hintEn: 'Freezes your drops briefly!' }
   ];
 
   const UPGRADES = [
@@ -154,7 +166,17 @@ window.CM_DATA = (() => {
     { id: 'magnet_pull', icon: '🧲', title: 'พลังดึงดูดจักรวาล', titleEn: 'Gravity Pull', desc: 'ใช้ดาวแม่เหล็กดูดรวมดาวสำเร็จ', descEn: 'Merge using a Magnet orb' },
     { id: 'streak_3', icon: '🔥', title: 'วินัยจักรวาล', titleEn: '3-Day Streak', desc: 'เข้าเล่นเกมต่อเนื่องครบ 3 วัน', descEn: 'Play 3 consecutive days' },
     { id: 'challenge_win', icon: '⚔️', title: 'ผู้พิชิตคำท้าดวล', titleEn: 'Duel Champion', desc: 'ทำคะแนนแซงเป้าหมายในโหมดท้าดวลเพื่อน', descEn: 'Beat a friend challenge target' },
-    { id: 'cosmetic_collector', icon: '🎨', title: 'นักสะสมจักรวาล', titleEn: 'Collector', desc: 'ปลดล็อกสกิน พื้นหลัง หรือเอฟเฟกต์ด้วยผงดาว', descEn: 'Unlock any cosmetic with Stardust' }
+    { id: 'cosmetic_collector', icon: '🎨', title: 'นักสะสมจักรวาล', titleEn: 'Collector', desc: 'ปลดล็อกสกิน พื้นหลัง หรือเอฟเฟกต์ด้วยผงดาว', descEn: 'Unlock any cosmetic with Stardust' },
+    { id: 'merge_500', icon: '🧮', title: 'นักรวมดาวมืออาชีพ', titleEn: 'Merge Machine', desc: 'รวมดาวสะสมครบ 500 ครั้ง', descEn: 'Merge 500 times in total' },
+    { id: 'combo_8', icon: '⚡', title: 'พายุคอมโบ', titleEn: 'Combo Storm', desc: 'ทำคอมโบให้ถึง x8', descEn: 'Reach a x8 combo' },
+    { id: 'streak_7', icon: '📆', title: 'ผู้พิทักษ์ทุกวัน', titleEn: '7-Day Streak', desc: 'เข้าเล่นเกมต่อเนื่องครบ 7 วัน', descEn: 'Play 7 consecutive days' },
+    { id: 'quest_first', icon: '📋', title: 'ภารกิจแรก', titleEn: 'First Quest', desc: 'ทำภารกิจประจำวันสำเร็จครั้งแรก', descEn: 'Complete your first daily quest' },
+    { id: 'quest_day', icon: '🎖️', title: 'ครบทั้งวัน', titleEn: 'Perfect Day', desc: 'ทำภารกิจประจำวันครบทั้ง 3 ข้อ', descEn: 'Complete all 3 daily quests in a day' },
+    { id: 'quest_10', icon: '🏆', title: 'นักล่าภารกิจประจำวัน', titleEn: 'Quest Veteran', desc: 'ทำภารกิจประจำวันสะสมครบ 10 ข้อ', descEn: 'Complete 10 daily quests in total' },
+    { id: 'zen_3k', icon: '🧘', title: 'จิตใจสงบ', titleEn: 'Inner Peace', desc: 'ทำคะแนนเกิน 3,000 ในโหมดเซน', descEn: 'Score 3,000+ in Zen mode' },
+    { id: 'meteor_2k', icon: '☄️', title: 'รอดจากฝนดาวตก', titleEn: 'Storm Survivor', desc: 'ทำคะแนนเกิน 2,000 ในโหมดฝนดาวตก', descEn: 'Score 2,000+ in Meteor Storm' },
+    { id: 'frost_boss', icon: '🧊', title: 'ละลายน้ำแข็ง', titleEn: 'Ice Breaker', desc: 'ปราบจอมราชันน้ำแข็ง', descEn: 'Defeat the Frost Warden' },
+    { id: 'big_bang', icon: '💥', title: 'บิ๊กแบง!', titleEn: 'Big Bang!', desc: 'รวมซูเปอร์โนวาสองลูกให้เกิดบิ๊กแบง', descEn: 'Merge two Supernovas for a Big Bang' }
   ];
 
   const I18N = {
@@ -232,6 +254,16 @@ window.CM_DATA = (() => {
       tutDone: 'เริ่มเล่นเลย!',
       tagline: '🌈 สายรุ้ง • 💣 ระเบิด • 🧲 แม่เหล็ก • 10 สกิน',
       mergeHint: 'รวม!',
+      tabQuests: 'ภารกิจ',
+      questTitle: 'ภารกิจประจำวัน',
+      questBonus: 'โบนัสทำครบทั้ง 3 ข้อ',
+      questReset: 'รีเซ็ตทุกเที่ยงคืน',
+      a11yTitle: 'การเข้าถึง',
+      tierNumLabel: 'แสดงเลขระดับบนดาว (ช่วยคนตาบอดสี)',
+      reduceMotionLabel: 'ลดแอนิเมชัน (ไม่สั่น/ไม่วูบแสง)',
+      autoEcoLabel: 'สลับโหมดเย็นอัตโนมัติเมื่อเครื่องช้า',
+      on: 'เปิด',
+      off: 'ปิด',
       onlineNote: 'หมายเหตุ: อันดับปัจจุบันเก็บในเครื่อง (พร้อมเชื่อมต่อ Firebase/Supabase เมื่อต้องการอันดับออนไลน์)'
     },
     en: {
@@ -308,6 +340,16 @@ window.CM_DATA = (() => {
       tutDone: "Let's Play!",
       tagline: '🌈 Wildcard • 💣 Bomb • 🧲 Magnet • 10 Skins',
       mergeHint: 'MERGE!',
+      tabQuests: 'Quests',
+      questTitle: 'Daily Quests',
+      questBonus: 'Bonus for clearing all 3',
+      questReset: 'Resets at midnight',
+      a11yTitle: 'Accessibility',
+      tierNumLabel: 'Show tier numbers (colorblind aid)',
+      reduceMotionLabel: 'Reduce motion (no shake / flashes)',
+      autoEcoLabel: 'Auto Eco when device is slow',
+      on: 'ON',
+      off: 'OFF',
       onlineNote: 'Note: Leaderboard is stored locally on this device (ready for Firebase/Supabase online sync).'
     }
   };
@@ -357,7 +399,8 @@ window.CM_DATA = (() => {
       SAVE: 'cosmic_merge_autosave_v1',
       LANG: 'cosmic_merge_lang_v1',
       AUDIO: 'cosmic_merge_audio_v1',
-      TUTORIAL: 'cosmic_merge_tut_v1'
+      TUTORIAL: 'cosmic_merge_tut_v1',
+      A11Y: 'cosmic_merge_a11y_v1'
     }
   };
 })();

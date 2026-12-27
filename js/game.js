@@ -1,5 +1,6 @@
 /* ==========================================
-   COSMIC MERGE v3.0 — GAME ENGINE & UI
+   COSMIC MERGE v4.0 — GAME ENGINE & UI
+   (pure logic lives in core.js and is unit-tested)
    Smart Aim Preview • Hold Slot • Zen & Boss Rush
    Cosmetics Shop • TH/EN i18n • Tutorial • Reset System
    ========================================== */
@@ -8,6 +9,7 @@
 
   const D = window.CM_DATA;
   const AudioFX = window.CM_AUDIO;
+  const CORE = window.CM_CORE;
   const {
     TIERS, SKINS, SKIN_EXTRA, SKIN_SUBTITLES, ARENA_THEMES, MERGE_FX,
     GAME_MODES, BOSS_TYPES, UPGRADES, ACHIEVEMENTS, I18N, TUTORIAL_STEPS,
@@ -26,30 +28,13 @@
 
   function isEn() { return state.lang === 'en'; }
 
-  function getTodayKey() {
-    const d = new Date();
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  }
+  function getTodayKey() { return CORE.dateKey(new Date()); }
 
-  function getYesterdayKey() {
-    const d = new Date();
-    d.setDate(d.getDate() - 1);
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  }
+  function getYesterdayKey() { return CORE.yesterdayKey(new Date()); }
 
-  function hashSeedString(str) {
-    let h = 2166136261 >>> 0;
-    const s = String(str || '');
-    for (let i = 0; i < s.length; i++) {
-      h ^= s.charCodeAt(i);
-      h = Math.imul(h, 16777619) >>> 0;
-    }
-    return h || 1;
-  }
+  function hashSeedString(str) { return CORE.hashSeedString(str); }
 
-  function sanitizeSeed(raw) {
-    return String(raw || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 16);
-  }
+  function sanitizeSeed(raw) { return CORE.sanitizeSeed(raw); }
 
   function generateChallengeCode() {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -69,11 +54,9 @@
   function initSeededRng(seedInt) {
     state.rngState = (seedInt >>> 0) || 1;
     return function () {
-      let a = (state.rngState + 0x6D2B79F5) | 0;
-      state.rngState = a >>> 0;
-      let x = Math.imul(a ^ (a >>> 15), 1 | a);
-      x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
-      return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+      const r = CORE.mulberryNext(state.rngState);
+      state.rngState = r.state;
+      return r.value;
     };
   }
 
@@ -264,6 +247,13 @@
   const openSkinsStartBtn = document.getElementById('openSkinsStartBtn');
   const openShopStartBtn = document.getElementById('openShopStartBtn');
   const openCodexStartBtn = document.getElementById('openCodexStartBtn');
+  const questStartBtn = document.getElementById('questStartBtn');
+  const tierNumBtn = document.getElementById('tierNumBtn');
+  const tierNumVal = document.getElementById('tierNumVal');
+  const reduceMotionBtn = document.getElementById('reduceMotionBtn');
+  const reduceMotionVal = document.getElementById('reduceMotionVal');
+  const autoEcoBtn = document.getElementById('autoEcoBtn');
+  const autoEcoVal = document.getElementById('autoEcoVal');
   const openCodexPauseBtn = document.getElementById('openCodexPauseBtn');
   const openCodexOverBtn = document.getElementById('openCodexOverBtn');
   const codexStripBtn = document.getElementById('codexStripBtn');
@@ -308,7 +298,9 @@
       unlockedArenas: ['nebula'],
       unlockedFx: ['classic'],
       arenaTheme: 'nebula',
-      mergeFx: 'classic'
+      mergeFx: 'classic',
+      quests: null,
+      totalQuests: 0
     };
   }
 
@@ -375,6 +367,11 @@
     shakeTime: 0,
     shakeMag: 0,
     ultimateFlash: 0,
+    comboGlow: 0,
+    comboGlowColor: '#38bdf8',
+    freezeTimer: 0,
+    meteorTimer: 12,
+    a11y: { tierNumbers: false, reduceMotion: false, autoEco: true },
     keys: { left: false, right: false },
     nextId: 1,
     pointerActive: false,
@@ -428,7 +425,15 @@
     return Number((persistentStats.upgrades && persistentStats.upgrades[id]) || 0);
   }
 
+  function updateQuestStartUI() {
+    if (!questStartBtn) return;
+    const q = ensureQuestsToday();
+    const d = q.items.filter(i => i.done).length;
+    questStartBtn.textContent = `📋 ${t('questTitle')} ${d}/${q.items.length}${d === q.items.length ? ' ✓' : ''}`;
+  }
+
   function updateStartStatsUI() {
+    updateQuestStartUI();
     if (stardustStartVal) stardustStartVal.textContent = (persistentStats.stardust || 0).toLocaleString(isEn() ? 'en-US' : 'th-TH');
     if (streakStartVal) streakStartVal.textContent = String(persistentStats.dailyStreak || 0);
     if (dailyBestLabel) dailyBestLabel.textContent = `${t('dailyBest')}: ${dailyBest.score.toLocaleString(isEn() ? 'en-US' : 'th-TH')}`;
@@ -457,6 +462,7 @@
     saveStats();
     updateStartStatsUI();
     if (persistentStats.dailyStreak >= 3) unlockAchievement('streak_3');
+    if (persistentStats.dailyStreak >= 7) unlockAchievement('streak_7');
     showToast(isEn()
       ? `🔥 ${persistentStats.dailyStreak}-day streak! +${bonus} ✨ Stardust`
       : `🔥 เล่นต่อเนื่อง ${persistentStats.dailyStreak} วัน! รับ +${bonus} ✨ ผงดาว`);
@@ -528,6 +534,8 @@
     updateHUD();
     if (state.codexOpen) renderCodexTab();
     if (state.tutorialOpen) renderTutorialStep();
+    syncA11yUI();
+    updateStartStatsUI();
   }
 
   function applySkin(skinId) {
@@ -578,6 +586,117 @@
     persistentStats.achievements.push(id);
     saveStats();
     showToast(`🏅 ${isEn() ? 'Badge:' : 'เหรียญตราใหม่:'} ${ach.icon} ${isEn() ? ach.titleEn : ach.title}`);
+  }
+
+  // ==========================================
+  // DAILY QUESTS (logic in core.js)
+  // ==========================================
+  function ensureQuestsToday() {
+    const q = CORE.ensureQuests(persistentStats.quests, getTodayKey());
+    if (q !== persistentStats.quests) { persistentStats.quests = q; saveStats(); }
+    return q;
+  }
+
+  function questLabel(q) {
+    const en = isEn();
+    const n = q.target.toLocaleString(en ? 'en-US' : 'th-TH');
+    switch (q.type) {
+      case 'merge': return en ? `Merge ${n} times` : `รวมดาว ${n} ครั้ง`;
+      case 'combo': return en ? `Hit a x${n} combo` : `ทำคอมโบให้ถึง x${n}`;
+      case 'tier': return en ? `Create ${TIERS[q.target].nameEn}` : `สร้าง${TIERS[q.target].name}`;
+      case 'score': return en ? `Score ${n} in one run` : `ทำคะแนน ${n} ในรอบเดียว`;
+      case 'boss': return en ? `Defeat ${n} boss${q.target > 1 ? 'es' : ''}` : `ปราบบอส ${n} ตัว`;
+      case 'mission': return en ? `Complete ${n} mission${q.target > 1 ? 's' : ''}` : `ทำภารกิจท้าทายสำเร็จ ${n} ครั้ง`;
+      default: return en ? `Play ${n} games` : `เล่นให้จบ ${n} เกม`;
+    }
+  }
+
+  function questIcon(type) {
+    return { merge: '🪐', combo: '🔥', tier: '🌍', score: '👑', boss: '👾', mission: '🎯', game: '🎮' }[type] || '📋';
+  }
+
+  function questEvent(type, value) {
+    const q = ensureQuestsToday();
+    const done = CORE.applyQuestEvent(q, type, value);
+    if (!done.length) return;
+    let total = 0;
+    for (const d of done) {
+      total += d.reward;
+      persistentStats.totalQuests = (persistentStats.totalQuests || 0) + 1;
+      showToast(`📋 ${isEn() ? 'Quest done' : 'ภารกิจสำเร็จ'}: ${questLabel(d)} (+${d.reward} ✨)`);
+    }
+    unlockAchievement('quest_first');
+    if (persistentStats.totalQuests >= 10) unlockAchievement('quest_10');
+    if (CORE.questsAllDone(q) && !q.bonusClaimed) {
+      q.bonusClaimed = true;
+      total += CORE.QUEST_ALL_BONUS;
+      unlockAchievement('quest_day');
+      setTimeout(() => showToast(isEn() ? `🎖️ All quests clear! Bonus +${CORE.QUEST_ALL_BONUS} ✨` : `🎖️ ครบทุกภารกิจ! โบนัส +${CORE.QUEST_ALL_BONUS} ✨`), 1400);
+    }
+    awardStardust(total);
+    saveStats();
+    if (state.codexOpen && state.activeCodexTab === 'quests') renderCodexTab();
+  }
+
+  function renderQuestsTab() {
+    const en = isEn();
+    const q = ensureQuestsToday();
+    const doneCount = q.items.filter(i => i.done).length;
+    const loc = en ? 'en-US' : 'th-TH';
+    codexContent.innerHTML = `
+      <div class="glass-panel rounded-xl p-2 flex items-center justify-between">
+        <div class="leading-tight">
+          <div class="font-extrabold">${t('questTitle')}</div>
+          <div class="muted-text text-[9.5px]">${t('questReset')}</div>
+        </div>
+        <span class="best-accent font-extrabold tabular-nums">${doneCount} / ${q.items.length}</span>
+      </div>
+      <div class="space-y-1.5">
+        ${q.items.map(i => `
+          <div class="glass-panel rounded-xl p-2 ${i.done ? 'border-emerald-400/60' : ''}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold truncate">${questIcon(i.type)} ${questLabel(i)}</span>
+              <span class="shrink-0 text-[10px] font-extrabold ${i.done ? 'text-emerald-400' : 'best-accent'}">${i.done ? '✓' : ''} +${i.reward} ✨</span>
+            </div>
+            <div class="quest-bar mt-1.5 ${i.done ? 'done' : ''}" role="progressbar" aria-valuemin="0" aria-valuemax="${i.target}" aria-valuenow="${Math.min(i.progress, i.target)}"><i style="width:${Math.min(100, (i.progress / i.target) * 100).toFixed(1)}%"></i></div>
+            <div class="muted-text text-[9px] mt-0.5 tabular-nums text-right">${Math.min(i.progress, i.target).toLocaleString(loc)} / ${i.target.toLocaleString(loc)}</div>
+          </div>`).join('')}
+      </div>
+      <div class="glass-panel rounded-xl p-2 flex items-center justify-between ${q.bonusClaimed ? 'border-amber-400/60' : 'opacity-80'}">
+        <span class="font-bold">🎖️ ${t('questBonus')}</span>
+        <span class="text-[10px] font-extrabold ${q.bonusClaimed ? 'text-emerald-400' : 'best-accent'}">${q.bonusClaimed ? '✓ ' : ''}+${CORE.QUEST_ALL_BONUS} ✨</span>
+      </div>
+      <div class="muted-text text-[9.5px] text-center">${en ? `Lifetime quests completed: ${persistentStats.totalQuests || 0}` : `ทำภารกิจประจำวันสะสม: ${persistentStats.totalQuests || 0} ข้อ`}</div>
+    `;
+  }
+
+  // ==========================================
+  // ACCESSIBILITY
+  // ==========================================
+  function saveA11y() {
+    try { localStorage.setItem(KEYS.A11Y, JSON.stringify(state.a11y)); } catch (_) {}
+  }
+
+  function syncA11yUI() {
+    document.documentElement.classList.toggle('reduce-motion', !!state.a11y.reduceMotion);
+    const pairs = [
+      [tierNumBtn, tierNumVal, state.a11y.tierNumbers],
+      [reduceMotionBtn, reduceMotionVal, state.a11y.reduceMotion],
+      [autoEcoBtn, autoEcoVal, state.a11y.autoEco]
+    ];
+    for (const [btn, val, on] of pairs) {
+      if (!btn || !val) continue;
+      btn.setAttribute('aria-checked', on ? 'true' : 'false');
+      val.textContent = on ? t('on') : t('off');
+    }
+  }
+
+  function toggleA11y(key) {
+    state.a11y[key] = !state.a11y[key];
+    saveA11y();
+    syncA11yUI();
+    if (key === 'reduceMotion' && state.a11y.reduceMotion) { state.shakeTime = 0; state.comboGlow = 0; state.ultimateFlash = 0; }
+    render();
   }
 
   function markTierUnlocked(tierIdx) {
@@ -663,6 +782,7 @@
           if (typeof persistentStats.stardust !== 'number' || Number.isNaN(persistentStats.stardust)) persistentStats.stardust = 0;
           if (typeof persistentStats.dailyStreak !== 'number' || Number.isNaN(persistentStats.dailyStreak)) persistentStats.dailyStreak = 0;
           if (typeof persistentStats.bestBossRush !== 'number' || Number.isNaN(persistentStats.bestBossRush)) persistentStats.bestBossRush = 0;
+          if (typeof persistentStats.totalQuests !== 'number' || Number.isNaN(persistentStats.totalQuests)) persistentStats.totalQuests = 0;
         }
       }
 
@@ -676,13 +796,26 @@
         const parsed = JSON.parse(rawDaily);
         if (parsed && parsed.date === getTodayKey()) dailyBest = parsed;
       }
+      const rawA11y = localStorage.getItem(KEYS.A11Y);
+      const sysReduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      state.a11y.reduceMotion = sysReduce;
+      if (rawA11y) {
+        const ap = JSON.parse(rawA11y);
+        if (ap && typeof ap === 'object') {
+          state.a11y.tierNumbers = !!ap.tierNumbers;
+          if (typeof ap.reduceMotion === 'boolean') state.a11y.reduceMotion = ap.reduceMotion;
+          if (typeof ap.autoEco === 'boolean') state.a11y.autoEco = ap.autoEco;
+        }
+      }
       const savedSkin = localStorage.getItem(KEYS.SKIN);
       if (savedSkin) state.skin = savedSkin;
     } catch (_) {
       applyTheme('dark');
     }
+    ensureQuestsToday();
     applySkin(state.skin);
     applyLanguage(state.lang, false);
+    syncA11yUI();
   }
 
   function addEnergy(amount) {
@@ -952,6 +1085,8 @@
         pctx.clearRect(0, 0, 32, 32);
         drawPlanetArt(pctx, 16, 16, 11.5, idx, 0, state.time, true, false, 0, state.skin);
       });
+    } else if (tab === 'quests') {
+      renderQuestsTab();
     } else if (tab === 'achievements') {
       const doneSet = new Set(persistentStats.achievements);
       codexContent.innerHTML = `
@@ -1062,6 +1197,7 @@
     });
     renderCodexTab();
     codexModal.classList.remove('hidden');
+    if (closeCodexBtn) closeCodexBtn.focus({ preventScroll: true });
   }
 
   function closeCodex() {
@@ -1093,6 +1229,7 @@
     if (langThBtn) langThBtn.classList.toggle('active', state.lang === 'th');
     if (langEnBtn) langEnBtn.classList.toggle('active', state.lang === 'en');
     settingsModal.classList.remove('hidden');
+    if (closeSettingsBtn) closeSettingsBtn.focus({ preventScroll: true });
   }
 
   function closeSettings(skipResume) {
@@ -1366,6 +1503,9 @@
       }
       saveStats();
       unlockAchievement('boss_slayer');
+      questEvent('boss', 1);
+      if (b.type === 'frost') unlockAchievement('frost_boss');
+      state.freezeTimer = 0;
 
       const sdReward = 35 + state.level * 5;
       awardStardust(sdReward);
@@ -1544,6 +1684,9 @@
     state.dropTimer = 0;
     state.comboCount = 0;
     state.comboTimer = 0;
+    state.freezeTimer = 0;
+    state.comboGlow = 0;
+    state.meteorTimer = 12;
     state.feverTimer = 0;
     state.hitStopTimer = 0;
     state.dangerTimer = 0;
@@ -1621,6 +1764,7 @@
       persistentStats.totalMissions += 1;
       saveStats();
       if (persistentStats.totalMissions >= 5) unlockAchievement('mission_5');
+      questEvent('mission', 1);
       addEnergy(35);
       addScore(m.reward, WORLD_W / 2, WORLD_H * 0.36, '#eab308', `🏆 +${m.reward}!`);
       AudioFX.playMissionClear();
@@ -1649,6 +1793,20 @@
         AudioFX.playMissionClear();
       }
     }
+  }
+
+  function spawnMeteorRock() {
+    if (state.planets.length < 3 || state.planets.filter(p => p.locked).length >= 3) return;
+    const r = 22;
+    const x = WALL_PAD + r + 15 + Math.random() * (WORLD_W - (WALL_PAD + r + 15) * 2);
+    state.planets.push({
+      id: state.nextId++, tier: -1, locked: true, wildcard: false,
+      x, y: SPAWN_Y + 8, vx: (Math.random() - 0.5) * 30, vy: 90,
+      r, mass: r * r * 1.4, angle: 0, vAngle: 0, age: 0, scaleAnim: 1.15
+    });
+    spawnBurst(x, SPAWN_Y + 8, '#fb923c', '#fde047', 10);
+    AudioFX.playHazard();
+    showToast(isEn() ? '☄️ Meteor incoming!' : '☄️ อุกกาบาตตก!');
   }
 
   function triggerRandomHazard() {
@@ -1756,7 +1914,11 @@
           ? `🧘 LV.${state.level}`
           : state.gameMode === 'boss_rush'
             ? `🔥 LV.${state.level}`
-            : `LV.${state.level}`;
+            : state.gameMode === 'meteor'
+              ? `☄️ LV.${state.level}`
+              : state.gameMode === 'lucky'
+                ? `🍀 LV.${state.level}`
+                : `LV.${state.level}`;
 
     if (bossRushBadgeEl) {
       const showRush = state.gameMode === 'boss_rush' && state.mode === 'playing';
@@ -1845,7 +2007,7 @@
     if (state.dropsCount >= 5) {
       if (state.dropsCount % 22 === 0) return -3;
       if (state.dropsCount % 16 === 0) return -2;
-      const luck = getUpgradeLevel('specialLuck') * 0.015;
+      const luck = getUpgradeLevel('specialLuck') * 0.015 + (state.gameMode === 'lucky' ? 0.03 : 0);
       const sp = rng();
       if (sp < 0.055 + luck) return -2;
       if (state.dropsCount >= 7 && sp < 0.105 + luck * 2) return -3;
@@ -1953,6 +2115,9 @@
     state.dropTimer = 0;
     state.comboCount = 0;
     state.comboTimer = 0;
+    state.freezeTimer = 0;
+    state.comboGlow = 0;
+    state.meteorTimer = 12;
     state.feverTimer = 0;
     state.hitStopTimer = 0;
     state.timeRemaining = TIME_ATTACK_SECONDS;
@@ -2004,7 +2169,7 @@
   }
 
   function dropCurrentPlanet() {
-    if (state.mode !== 'playing' || state.dropTimer > 0 || state.laserMode) return;
+    if (state.mode !== 'playing' || state.dropTimer > 0 || state.laserMode || state.freezeTimer > 0) return;
     AudioFX.unlock();
     triggerHaptic(10);
     const isWild = state.currentTier === -2;
@@ -2195,6 +2360,7 @@
       unlockAchievement('challenge_win');
     }
     recordRunToLeaderboard();
+    questEvent('game', 1);
     updateHUD();
 
     const loc = isEn() ? 'en-US' : 'th-TH';
@@ -2240,6 +2406,7 @@
   // 10. PHYSICS & MERGE FX LOOP
   // ==========================================
   function triggerShake(mag, dur) {
+    if (state.a11y.reduceMotion) return;
     state.shakeMag = Math.max(state.shakeMag, mag);
     state.shakeTime = Math.max(state.shakeTime, dur);
   }
@@ -2265,12 +2432,33 @@
     }
   }
 
+  function announceCombo(rank, x, y) {
+    const label = `${isEn() ? rank.en : rank.th} x${state.comboCount}`;
+    state.popups.push({
+      x: WORLD_W / 2, y: WORLD_H * 0.3 - Math.min(40, state.comboCount * 2), text: label,
+      color: rank.color, life: 1.15, maxLife: 1.15, size: rank.size
+    });
+    spawnBurst(x, y, rank.color, '#ffffff', 10 + state.comboCount * 2, 'star');
+    if (state.comboCount >= 5) {
+      state.shockwaves.push({ x, y, r: 12, maxR: 150 + state.comboCount * 8, alpha: 0.9, color: rank.color });
+      triggerHaptic([20, 20, 40]);
+    }
+    if (!state.a11y.reduceMotion) {
+      state.comboGlow = Math.min(1, 0.45 + state.comboCount * 0.07);
+      state.comboGlowColor = rank.color;
+      if (state.comboCount >= 5) triggerShake(Math.min(8, 2 + state.comboCount * 0.6), 0.22);
+    }
+  }
+
   function addScore(points, x, y, color, label) {
     const finalPts = state.feverTimer > 0 ? points * 2 : points;
     state.score += finalPts;
     if (state.score > state.bestScore) { state.bestScore = state.score; saveBest(); }
     if (state.score >= 5000) unlockAchievement('score_5k');
     if (state.gameMode === 'daily' && state.score >= 1500) unlockAchievement('daily_hero');
+    if (state.gameMode === 'zen' && state.score >= 3000) unlockAchievement('zen_3k');
+    if (state.gameMode === 'meteor' && state.score >= 2000) unlockAchievement('meteor_2k');
+    questEvent('score', state.score);
     state.popups.push({ x, y, text: label || `+${finalPts}`, color, life: 0.95, maxLife: 0.95 });
     checkLevelUp();
   }
@@ -2295,6 +2483,14 @@
       state.timeRemaining = Math.max(0, state.timeRemaining - dt);
       updateHUD();
       if (state.timeRemaining <= 0) { triggerGameOver('time_up'); return; }
+    }
+
+    if (state.gameMode === 'meteor' && !state.boss) {
+      state.meteorTimer -= dt;
+      if (state.meteorTimer <= 0) {
+        state.meteorTimer = Math.max(6, 11 - state.level * 0.6);
+        spawnMeteorRock();
+      }
     }
 
     if (state.gameMode === 'gravity_flip') {
@@ -2369,6 +2565,14 @@
             }
           }
         }
+      } else if (b.type === 'frost') {
+        b.abilityTimer -= dt;
+        if (b.abilityTimer <= 0) {
+          b.abilityTimer = 8.5;
+          state.freezeTimer = 2.2;
+          spawnBurst(b.x, b.y, '#7dd3fc', '#f0f9ff', 16);
+          showToast(isEn() ? '🧊 Frozen! Drops blocked briefly' : '🧊 โดนแช่แข็ง! หยอดดาวไม่ได้ชั่วครู่');
+        }
       } else if (b.type === 'quantum') {
         b.abilityTimer -= dt;
         if (b.abilityTimer <= 0) {
@@ -2392,6 +2596,8 @@
 
     if (state.shakeTime > 0) state.shakeTime = Math.max(0, state.shakeTime - dt);
     if (state.ultimateFlash > 0) state.ultimateFlash = Math.max(0, state.ultimateFlash - dt * 1.8);
+    if (state.comboGlow > 0) state.comboGlow = Math.max(0, state.comboGlow - dt * 1.6);
+    if (state.freezeTimer > 0) state.freezeTimer = Math.max(0, state.freezeTimer - dt);
 
     const currentGravity = BASE_GRAVITY + Math.min(240, (state.level - 1) * 42);
     const tiltGravityX = state.gravTiltTimer > 0 ? state.gravTiltDir * 440 : 0;
@@ -2600,10 +2806,16 @@
         const newTier = baseTier + 1;
 
         state.totalMerges += 1; persistentStats.totalMerges += 1;
+        if (persistentStats.totalMerges >= 500) unlockAchievement('merge_500');
+        questEvent('merge', 1);
         state.comboCount += 1; state.comboTimer = 1.8;
         if (state.comboCount > state.runBestCombo) state.runBestCombo = state.comboCount;
         if (state.comboCount > persistentStats.bestCombo) persistentStats.bestCombo = state.comboCount;
         saveStats();
+        if (state.comboCount >= 8) unlockAchievement('combo_8');
+        questEvent('combo', state.comboCount);
+        const crossedRank = CORE.comboRankCrossed(state.comboCount);
+        if (crossedRank) announceCombo(crossedRank, mx, my);
 
         if (state.comboCount >= 4 && state.feverTimer <= 0) {
           const feverDur = 8.0 + getUpgradeLevel('feverExtend') * 2;
@@ -2645,6 +2857,7 @@
 
         if (newTier >= TIERS.length) {
           persistentStats.totalBigBangs += 1; saveStats();
+          unlockAchievement('big_bang');
           const bonus = 5000 * mult;
           addScore(bonus, mx, my, '#d946ef', `✨ BIG BANG +${state.feverTimer > 0 ? bonus * 2 : bonus}`);
           spawnBurst(mx, my, '#ffffff', '#e879f9', 42);
@@ -2686,6 +2899,7 @@
 
         checkMissionProgress('merge', 1);
         checkMissionProgress('tier', newTier);
+        questEvent('tier', newTier);
         checkMissionProgress('combo', state.comboCount);
       }
       updateHUD();
@@ -2838,6 +3052,14 @@
 
       oc.save(); oc.beginPath(); oc.arc(0, 0, r, 0, Math.PI * 2); oc.clip();
 
+      if (skin === 'frost') {
+        oc.fillStyle = 'rgba(255,255,255,0.92)';
+        oc.beginPath(); oc.ellipse(0, -r * 0.98, r * 0.86, r * 0.34, 0, 0, Math.PI * 2); oc.fill();
+        oc.fillStyle = 'rgba(255,255,255,0.8)';
+        [[-0.55, -0.45, 0.07], [0.5, -0.2, 0.06], [-0.35, 0.45, 0.05], [0.45, 0.5, 0.07], [0.05, 0.2, 0.04]].forEach(([sx, sy, sr]) => {
+          oc.beginPath(); oc.arc(sx * r, sy * r, Math.max(1, r * sr), 0, Math.PI * 2); oc.fill();
+        });
+      }
       if (skin === 'fruit') {
         if (tierIdx === 1) {
           oc.fillStyle = '#22c55e'; oc.beginPath(); oc.ellipse(0, -r * 0.88, r * 0.58, r * 0.22, 0, 0, Math.PI * 2); oc.fill();
@@ -3141,6 +3363,16 @@
     c.restore(); c.restore();
   }
 
+  function drawTierNumber(c, x, y, r, n) {
+    c.save();
+    c.font = `800 ${Math.max(11, Math.round(r * 0.62))}px Inter, Prompt, sans-serif`;
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.lineJoin = 'round'; c.lineWidth = Math.max(3, r * 0.14);
+    c.strokeStyle = 'rgba(2,6,23,0.9)'; c.strokeText(String(n), x, y);
+    c.fillStyle = '#ffffff'; c.fillText(String(n), x, y);
+    c.restore();
+  }
+
   function drawCosmicBoss(c, b) {
     c.save(); c.translate(b.x, b.y);
     const r = b.r * (1 + 0.06 * Math.sin(state.time * 6));
@@ -3170,6 +3402,13 @@
         c.lineTo(Math.cos(ang) * (r + 1) + 4, Math.sin(ang) * (r + 1) + 2);
         c.closePath(); c.fill();
       }
+    } else if (b.type === 'frost') {
+      c.save(); c.rotate(state.time * 0.6); c.fillStyle = b.freezeFlash ? '#ffffff' : '#bae6fd';
+      for (let i = 0; i < 8; i++) {
+        c.rotate(Math.PI / 4);
+        c.beginPath(); c.moveTo(r - 2, -5); c.lineTo(r + 13, 0); c.lineTo(r - 2, 5); c.closePath(); c.fill();
+      }
+      c.restore();
     } else if (b.type === 'quantum') {
       for (let i = 0; i < 2; i++) {
         const ang = state.time * (b.enraged ? 6.5 : 3.8) + i * Math.PI;
@@ -3214,7 +3453,7 @@
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * offsetX, dpr * offsetY);
 
-    if (state.shakeTime > 0) {
+    if (state.shakeTime > 0 && !state.a11y.reduceMotion) {
       const mag = state.shakeMag * (state.shakeTime / 0.35);
       ctx.translate((Math.random() - 0.5) * mag * 2, (Math.random() - 0.5) * mag * 2);
     }
@@ -3342,6 +3581,7 @@
     for (const p of state.planets) {
       const pSpec = p.bomb ? -3 : (p.magnet ? -4 : (p.wildcard ? -2 : 0));
       drawPlanetArt(ctx, p.x, p.y, p.r * p.scaleAnim, pSpec ? 0 : p.tier, p.angle, state.time, false, p.locked, pSpec);
+      if (state.a11y.tierNumbers && !p.locked && !pSpec && p.tier >= 0) drawTierNumber(ctx, p.x, p.y + 1, p.r * p.scaleAnim, p.tier + 1);
       if (state.laserMode && state.mode === 'playing') {
         ctx.save(); ctx.strokeStyle = 'rgba(225,29,72,0.85)'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
         ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 4, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
@@ -3382,7 +3622,23 @@
     }
     ctx.globalAlpha = 1;
 
-    if (state.ultimateFlash > 0) {
+    if (state.comboGlow > 0 && !state.a11y.reduceMotion) {
+      const g = ctx.createRadialGradient(WORLD_W / 2, WORLD_H / 2, WORLD_H * 0.28, WORLD_W / 2, WORLD_H / 2, WORLD_H * 0.75);
+      g.addColorStop(0, 'rgba(0,0,0,0)');
+      g.addColorStop(1, state.comboGlowColor);
+      ctx.save(); ctx.globalAlpha = Math.min(0.55, state.comboGlow * 0.55);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, WORLD_W, WORLD_H); ctx.restore();
+    }
+
+    if (state.freezeTimer > 0) {
+      ctx.save(); ctx.globalAlpha = Math.min(0.4, state.freezeTimer * 0.3);
+      ctx.fillStyle = '#7dd3fc'; ctx.fillRect(0, 0, WORLD_W, SPAWN_Y + 36);
+      ctx.globalAlpha = 1; ctx.font = '800 15px Prompt, Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#f0f9ff'; ctx.fillText(isEn() ? '🧊 FROZEN' : '🧊 แช่แข็ง!', WORLD_W / 2, SPAWN_Y - 22);
+      ctx.restore();
+    }
+
+    if (state.ultimateFlash > 0 && !state.a11y.reduceMotion) {
       const flashGrad = ctx.createRadialGradient(WORLD_W / 2, WORLD_H * 0.55, 10, WORLD_W / 2, WORLD_H * 0.55, WORLD_W);
       flashGrad.addColorStop(0, `rgba(254,240,138,${(state.ultimateFlash * 0.72).toFixed(2)})`);
       flashGrad.addColorStop(0.55, `rgba(217,70,239,${(state.ultimateFlash * 0.45).toFixed(2)})`);
@@ -3392,7 +3648,7 @@
 
     for (const pop of state.popups) {
       ctx.save(); ctx.globalAlpha = Math.min(1, pop.life / (pop.maxLife * 0.5));
-      ctx.font = '700 14px Prompt, Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = `700 ${pop.size || 14}px Prompt, Inter, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillStyle = isLight ? 'rgba(255,255,255,0.85)' : 'rgba(2,6,23,0.78)';
       ctx.fillText(pop.text, pop.x + 1, pop.y + 1.5);
       ctx.fillStyle = pop.color; ctx.fillText(pop.text, pop.x, pop.y); ctx.restore();
@@ -3405,6 +3661,8 @@
   // 12. MAIN LOOP, CONTROLS & INIT
   // ==========================================
   let lastRenderTime = 0;
+  let lowFpsMs = 0;
+  let autoEcoTriggered = false;
   function loop(now) {
     rafId = requestAnimationFrame(loop);
     if (document.hidden) { lastTime = now; return; }
@@ -3414,7 +3672,16 @@
     }
     const minFrameMs = state.ecoMode ? 28.5 : 15.8;
     if (now - lastRenderTime < minFrameMs) return;
-    const dt = Math.min(0.035, Math.max(0.001, (now - lastTime) / 1000));
+    const rawMs = now - lastTime;
+    if (state.a11y.autoEco && !state.ecoMode && !autoEcoTriggered && rawMs < 250) {
+      lowFpsMs = rawMs > 26 ? lowFpsMs + rawMs : Math.max(0, lowFpsMs - rawMs * 2);
+      if (lowFpsMs > 4500) {
+        autoEcoTriggered = true;
+        applyEcoMode(true, true);
+        showToast(isEn() ? '🌿 Device is slow — Eco Mode enabled (change in Settings)' : '🌿 เครื่องค่อนข้างช้า เปิดโหมดเย็นให้แล้ว (ปิดได้ในตั้งค่า)');
+      }
+    }
+    const dt = Math.min(0.035, Math.max(0.001, rawMs / 1000));
     lastTime = now; lastRenderTime = now;
     state.time += dt;
     stepPhysics(dt);
@@ -3623,6 +3890,10 @@
   });
   themeSettingsBtn.addEventListener('click', () => applyTheme(state.theme === 'dark' ? 'light' : 'dark'));
   ecoSettingsBtn.addEventListener('click', () => { AudioFX.unlock(); applyEcoMode(!state.ecoMode, false); });
+  if (tierNumBtn) tierNumBtn.addEventListener('click', () => toggleA11y('tierNumbers'));
+  if (reduceMotionBtn) reduceMotionBtn.addEventListener('click', () => toggleA11y('reduceMotion'));
+  if (autoEcoBtn) autoEcoBtn.addEventListener('click', () => toggleA11y('autoEco'));
+  if (questStartBtn) questStartBtn.addEventListener('click', () => { AudioFX.unlock(); openCodex('quests'); });
   openTutorialBtn.addEventListener('click', openTutorial);
 
   resetSaveBtn.addEventListener('click', () => handleResetClick('save', resetSaveBtn, resetSaveLabel, () => {
